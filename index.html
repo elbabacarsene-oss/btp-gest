@@ -311,6 +311,22 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog
 .rcard{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
 .rcard:has(input:checked){border-color:var(--grn);box-shadow:0 0 0 3px rgba(114,183,59,.18)}.rcard input{margin-top:2px;accent-color:#4E8A24;width:18px!important;height:18px;min-height:0!important;padding:0!important;flex:none;box-shadow:none!important}
 .rcard span{display:flex;flex-direction:column;gap:3px}.rcard small{color:var(--mute);font-size:12px;font-weight:400}
+.cform{border-left:5px solid var(--grn)}.cform.out{border-left-color:#b23a33}.cform h3{margin:0}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}.filt{margin:14px 0 12px}
+table.cj td.act,td.act{white-space:nowrap}table.cj tr.ce td:first-child{box-shadow:inset 4px 0 0 #72b73b}table.cj tr.cs td:first-child{box-shadow:inset 4px 0 0 #e0605a}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#eef2f7;color:#163e7f;white-space:nowrap}
+.pill.pe,.pill.st-ok,.pill.mv-entree,.pill.mv-retour{background:#e6f4dc;color:#3d6d1c}.pill.ps,.pill.st-ko,.pill.mv-perdu,.pill.mv-rebut{background:#fbe3e1;color:#a3302a}.pill.st-warn{background:#fff1d6;color:#94600b}.pill.mv-dotation{background:#e3ecfa;color:#163e7f}
+.kpi b.neg{color:var(--ko)}.kpi small{display:block;font-size:12px}
+.bills{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.bl{display:grid;grid-template-columns:62px 1fr;grid-template-rows:auto auto;gap:2px 8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px}
+.bl span{font-weight:700;color:var(--sup)}.bl input{min-height:36px;padding:4px 8px;text-align:right}.bl b{grid-column:1/-1;text-align:right;font-size:12px;color:var(--mute)}
+.tot2{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.tot2 b{font-size:18px}.tot2.big b{font-size:24px}
+.hb{display:grid;grid-template-columns:minmax(110px,40%) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13px}.hb div{background:var(--line);border-radius:6px;height:12px;overflow:hidden}.hb i{display:block;height:100%;border-radius:6px;transition:width .8s var(--ease)}
+.chart2{display:flex;gap:10px;align-items:flex-end;height:170px;padding-top:10px}.mc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.b2{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}.b2 i{width:40%;max-width:22px;border-radius:5px 5px 0 0;min-height:2px}.b2 i.e{background:#72b73b}.b2 i.s{background:#e0605a}.mc span{font-size:12px;color:var(--mute)}
+.epick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.ep{display:grid;grid-template-columns:auto 1fr 54px 70px;gap:8px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.ep:has(input[type=checkbox]:checked){border-color:var(--grn);background:rgba(114,183,59,.07)}.ep.off{opacity:.5}.ep input[type=checkbox]{width:18px;min-height:18px;accent-color:#4e8a24}.ep span{display:flex;flex-direction:column}.ep small{color:var(--mute);font-size:11px}.ep .q{min-height:34px;padding:3px 6px;text-align:center}
+.chipo{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;background:#fff1d6;margin:3px;font-size:13px}
+.ptabs{flex-wrap:wrap}
+@media(max-width:560px){.filt .g4{grid-template-columns:1fr 1fr}.filt .g4 input,.filt .g4 select{min-height:40px;padding:6px 8px}.ptab{padding:9px 11px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -324,8 +340,10 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog
   <a href="#offres">Offres de services</a>
   <a href="#devis">Devis</a>
   <a href="#factures">Factures</a>
+  <a href="#caisse">Caisse</a>
   <a href="#pointage">Pointage</a>
   <a href="#equipe">Ouvriers et chantiers</a>
+  <a href="#epi">EPI (protection)</a>
   <a href="#entreprise">Entreprise et prix</a>
   <a href="#utilisateurs">Paramètres</a>
   <a href="#compte">Compte</a>
@@ -492,8 +510,8 @@ function addLine(d,li,ln){const lot=d.lots[li];const last=lot.lignes[lot.lignes.
 /* ---------- état et stockage ---------- */
 const ENT_KEEP=['slogan','ville','adresse','tel','email','ninea','rccm','banque'];
 const entMerge=d=>{const o={...ENT0,...(d||{})};for(const k of ENT_KEEP)if(o[k]==null||o[k]==='')o[k]=ENT0[k];if(/0234292410102|2130201900380922440111/.test(String(o.banque).replace(/\s/g,'')))o.banque=ENT0.banque;return o};
-const S={entreprise:{...ENT0},logo:'',catalogue:null,marche:null,grades:null,devis:{},ouvriers:{},chantiers:{},pointages:{},factures:{},offres:{},hist:{}};
-const COLS=['devis','ouvriers','chantiers','pointages','factures','offres','hist','config'];
+const S={entreprise:{...ENT0},logo:'',catalogue:null,marche:null,grades:null,devis:{},ouvriers:{},chantiers:{},pointages:{},factures:{},offres:{},hist:{},caisse:{},epi:{},epimv:{},caisseCfg:null};
+const COLS=['devis','ouvriers','chantiers','pointages','factures','offres','hist','caisse','epi','epimv','config'];
 const LS='btp-devis-pointage-v1';
 let db=null,mode='init',pending={};
 const cat=()=>(S.catalogue||CAT0).map(priced);
@@ -505,6 +523,7 @@ function apply(path,data){
   else if(id==='catalogue')S.catalogue=data?.items||null;
   else if(id==='marche')S.marche=data||null;
   else if(id==='grades')S.grades=data?.grille||null;
+  else if(id==='caisse')S.caisseCfg=data||null;
  }else if(S[c]){if(data==null)delete S[c][id];else S[c][id]=data}
 }
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({S,pending}))}catch(e){}}
@@ -536,7 +555,7 @@ async function connect(){
  if(!db){clearTimeout(timer);mode='local';setStatus('loc','Enregistré sur cet appareil');return}
  for(const c of COLS){
   db.collection(c).onSnapshot(snap=>{
-   if(c==='config'){S.entreprise={...ENT0};S.logo='';S.catalogue=null;S.marche=null;S.grades=null}else S[c]={};
+   if(c==='config'){S.entreprise={...ENT0};S.logo='';S.catalogue=null;S.marche=null;S.grades=null;S.caisseCfg=null}else S[c]={};
    for(const d of snap.docs)apply(c+'/'+d.id,d.data());
    for(const p of Object.keys(pending))if(p.startsWith(c+'/'))apply(p,pending[p]);
    if(!snap.metadata.fromCache){got.add(c);if(got.size===COLS.length&&mode!=='db'){clearTimeout(timer);mode='db';setStatus('on','Enregistré en ligne');flush()}}
@@ -577,12 +596,12 @@ function getDoc(path){
  if(c==='config'){
   if(id==='entreprise')return S.entreprise;if(id==='logo')return S.logo?{data:S.logo}:null;
   if(id==='catalogue')return S.catalogue?{items:S.catalogue}:null;if(id==='marche')return S.marche||null;
-  if(id==='grades')return S.grades?{grille:S.grades}:null;return null}
+  if(id==='grades')return S.grades?{grille:S.grades}:null;if(id==='caisse')return S.caisseCfg||null;return null}
  return S[c]&&S[c][id]!=null?S[c][id]:null;
 }
-function allPaths(){const p=['config/entreprise'];if(S.logo)p.push('config/logo');if(S.catalogue)p.push('config/catalogue');if(S.marche)p.push('config/marche');if(S.grades)p.push('config/grades');
- for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres','hist'])for(const id of Object.keys(S[c]||{}))p.push(c+'/'+id);return p}
-const SY_OK=/^(config\/(entreprise|logo|catalogue|marche|grades)|(devis|ouvriers|chantiers|pointages|factures|offres|hist)\/[^/]+)$/;
+function allPaths(){const p=['config/entreprise'];if(S.logo)p.push('config/logo');if(S.catalogue)p.push('config/catalogue');if(S.marche)p.push('config/marche');if(S.grades)p.push('config/grades');if(S.caisseCfg)p.push('config/caisse');
+ for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres','hist','caisse','epi','epimv'])for(const id of Object.keys(S[c]||{}))p.push(c+'/'+id);return p}
+const SY_OK=/^(config\/(entreprise|logo|catalogue|marche|grades|caisse)|(devis|ouvriers|chantiers|pointages|factures|offres|hist|caisse|epi|epimv)\/[^/]+)$/;
 
 /* ----- transport 1 : connecteur Supabase de claude.ai (version en ligne) ----- */
 async function syMcp(){let m=null;try{m=await window.claude?.use?.('mcp')}catch(e){}if(!m)throw {code:'no_mcp'};return m}
@@ -703,10 +722,10 @@ const ROLES_OLD={metreur:'Métreur / commercial',chef:'Chef de chantier'};
 const ROLE_ALL={...ROLES,...ROLES_OLD};
 const ROLE_DESC={admin:'Accès complet à toute l\'application, gère les comptes et les permissions.',editeur:'Peut consulter et modifier tous les modules, sans gérer les comptes.',lecteur:'Peut tout consulter, sans rien modifier.'};
 let paramTab='perm';
-const MODS=[['offres','Offres de services'],['devis','Devis'],['factures','Factures'],['pointage','Pointage'],['equipe','Ouvriers et chantiers'],['prix','Bibliothèque, prix et grilles'],['entreprise','Infos entreprise et logo']];
+const MODS=[['offres','Offres de services'],['devis','Devis'],['factures','Factures'],['pointage','Pointage'],['equipe','Ouvriers et chantiers'],['prix','Bibliothèque, prix et grilles'],['entreprise','Infos entreprise et logo'],['caisse','Caisse'],['epi','EPI (protection)']];
 const LEVELS=['Aucun accès','Lecture seule','Modification'];
-const PRESET={admin:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2},editeur:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2},lecteur:{devis:1,pointage:1,equipe:1,prix:1,entreprise:1,factures:1,offres:1},metreur:{devis:2,pointage:0,equipe:0,prix:2,entreprise:1,factures:2,offres:2},chef:{devis:0,pointage:2,equipe:2,prix:0,entreprise:1,factures:0,offres:0}};
-const VIEW_MODS={offres:['offres'],factures:['factures'],devis:['devis'],pointage:['pointage'],equipe:['equipe'],entreprise:['prix','entreprise']};
+const PRESET={admin:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2,caisse:2,epi:2},editeur:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2,caisse:2,epi:2},lecteur:{devis:1,pointage:1,equipe:1,prix:1,entreprise:1,factures:1,offres:1,caisse:1,epi:1},metreur:{devis:2,pointage:0,equipe:0,prix:2,entreprise:1,factures:2,offres:2,caisse:0,epi:0},chef:{devis:0,pointage:2,equipe:2,prix:0,entreprise:1,factures:0,offres:0,caisse:0,epi:2}};
+const VIEW_MODS={offres:['offres'],factures:['factures'],devis:['devis'],pointage:['pointage'],equipe:['equipe'],entreprise:['prix','entreprise'],caisse:['caisse'],epi:['epi']};
 const needLogin=()=>SY.mode==='rest';
 const myRole=()=>needLogin()?(SY.sess?.me?.role||null):'admin';
 const isAdmin=()=>myRole()==='admin';
@@ -715,23 +734,26 @@ const lvl=m=>+(myPerms()[m]||0);
 const viewLvl=v=>v==='accueil'?(myRole()?2:0):v==='compte'?(myRole()?2:0):v==='utilisateurs'?(isAdmin()?2:0):v==='entreprise'?Math.max(lvl('prix'),lvl('entreprise')===2?2:0):Math.max(0,...(VIEW_MODS[v]||[]).map(lvl));
 function canView(v){return viewLvl(v)>=1}
 function canEditView(v){return viewLvl(v)>=2}
-function firstView(){return ['accueil','devis','offres','factures','pointage','equipe','entreprise','compte'].find(canView)||'compte'}
+function firstView(){return ['accueil','devis','offres','factures','caisse','pointage','equipe','epi','entreprise','compte'].find(canView)||'compte'}
 function canWrite(p){if(isAdmin())return true;if(!myRole())return false;
  if(/^hist\//.test(p)){const m=p.slice(5).split('_')[0];return lvl(m)===2}
  if(/^factures\//.test(p))return lvl('factures')===2;
  if(/^offres\//.test(p))return lvl('offres')===2;
  if(/^devis\//.test(p))return lvl('devis')===2;
  if(/^pointages\//.test(p))return lvl('pointage')===2;
- if(/^(ouvriers|chantiers)\//.test(p))return lvl('equipe')===2;
+ if(/^(caisse)\//.test(p)||p==='config/caisse')return lvl('caisse')===2;
+ if(/^(epi|epimv)\//.test(p))return lvl('epi')===2;
+ if(/^ouvriers\//.test(p))return lvl('equipe')===2||lvl('pointage')===2;
+ if(/^chantiers\//.test(p))return lvl('equipe')===2;
  if(p==='config/entreprise'||p==='config/logo')return lvl('entreprise')===2;
  if(p==='config/grades'||p==='config/catalogue'||p==='config/marche')return lvl('prix')===2;return false}
 /* lecture seule : on garde la navigation, les PDF et les exports */
-const RO_OK=new Set(['xhall','xoopen','xoback','xopdf','xfopen','xfback','xfpdf','open','back','mode','dprev','dnext','dtoday','pdf','pdf2','dspdf','ptpdf','ptcsv','bak']);
+const RO_OK=new Set(['yctab','ycbon','ycfreset','ycpdf','yccsv','ycetatpdf','ycarrpdf','yetab','yefichepdf','yeemargpdf','yeinvpdf','yptab','yrecpdf','yfptype','yfppdf','xhall','xoopen','xoback','xopdf','xfopen','xfback','xfpdf','open','back','mode','dprev','dnext','dtoday','pdf','pdf2','dspdf','ptpdf','ptcsv','bak']);
 function applyRO(){
- if(!['devis','pointage','equipe','entreprise','offres','factures'].includes(view)||canEditView(view))return;
+ if(!['devis','pointage','equipe','entreprise','offres','factures','caisse','epi'].includes(view)||canEditView(view))return;
  const app=$('#app');
  app.querySelectorAll('input,select,textarea,button').forEach(el=>{
-  if(el.matches('#ptc,#ptd,#cq')||el.closest('nav'))return;
+  if(el.matches('#ptc,#ptd,#cq,#efo,#fpc,#fpw,#fpo,#fpm,[data-cf2]')||el.closest('nav'))return;
   if(el.tagName==='BUTTON'&&RO_OK.has(el.dataset.a))return;
   if(el.tagName==='BUTTON'&&!el.dataset.a&&el.closest('a'))return;
   el.disabled=true});
@@ -739,7 +761,7 @@ function applyRO(){
 }
 function syLogoutClear(){
  SY.sess=null;SY.on=false;SY.out={};SY.cursor='';SY.init=false;SY.users=null;sySave();
- S.entreprise={...ENT0};S.logo='';S.catalogue=null;S.marche=null;S.grades=null;for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres','hist'])S[c]={};pending={};
+ S.entreprise={...ENT0};S.logo='';S.catalogue=null;S.marche=null;S.grades=null;S.caisseCfg=null;for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres','hist','caisse','epi','epimv'])S[c]={};pending={};
  try{localStorage.removeItem(LS)}catch(e){}
 }
 async function syUsers(){
@@ -913,7 +935,7 @@ function chantierCost(cid){
  return {cout,jh};
 }
 /* ---------- navigation ---------- */
-const VIEWS=['accueil','offres','devis','factures','pointage','equipe','entreprise','utilisateurs','compte'];
+const VIEWS=['accueil','offres','devis','factures','caisse','pointage','equipe','epi','entreprise','utilisateurs','compte'];
 let view='devis',curDevis=null,ptChantier=null,ptDate=today(),ptMode='jour';
 function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'accueil';if(needLogin()&&!SY.sess)view='login';else if(!canView(view))view=firstView();render()}
 addEventListener('hashchange',route);
@@ -933,6 +955,8 @@ function render(){
  else if(view==='factures')app.innerHTML=vFactures();
  else if(view==='pointage')app.innerHTML=vPointage();
  else if(view==='equipe')app.innerHTML=vEquipe();
+ else if(view==='caisse')app.innerHTML=vCaisse();
+ else if(view==='epi')app.innerHTML=vEpi();
  else app.innerHTML=vEntreprise();
  app.insertAdjacentHTML('beforeend',histPanel((VIEW_MODS[view]||[]).filter(m=>lvl(m)>=1)));
  applyRO();
@@ -957,11 +981,16 @@ function vAccueil(){
  if(L('factures')){let f=0,p=0;for(const d of dv){if(!facsOf(d.id).length)continue;const m=marcheState(d);f+=m.fac;p+=m.pay}st.push(['Reste à encaisser',f-p,'sur '+F(f)+' facturés','factures'])}
  if(L('offres')){const o=Object.values(S.offres||{}).filter(x=>x.statut==='brouillon'||x.statut==='envoyee');st.push(['Offres en cours',o.reduce((s,x)=>s+offCalc(x).ttc,0),o.length+' offre'+(o.length>1?'s':''),'offres'])}
  if(L('equipe')||L('pointage')){const ch=Object.values(S.chantiers||{}).filter(c=>c.statut!=='termine'&&!c.supprime).length,ou=Object.values(S.ouvriers||{}).filter(o=>o.actif!==false&&!o.supprime).length;st.push(['Équipe',null,ch+' chantier'+(ch>1?'s':'')+' en cours · '+ou+' ouvrier'+(ou>1?'s':''),L('pointage')?'pointage':'equipe',ou])}
+ if(L('caisse')){const so=cSoldeAt();st.push(['Solde de caisse',so,so<N(cCfg().seuil)?'Sous le seuil d\'alerte':'Seuil d\'alerte '+F(cCfg().seuil),'caisse'])}
+ if(L('epi')){const du=epiDue().length,lo=epiItems().filter(x=>epiStock(x.id)<=N(x.seuil)).length;st.push(['EPI',null,du+' à renouveler · '+lo+' en stock bas','epi',du])}
  const qa=[];
  if(lvl('devis')===2)qa.push(['#devis','xqdevis','doc','Nouveau devis'],['#devis','xqplan','plan','Devis depuis des plans']);
  if(lvl('offres')===2)qa.push(['#offres','xqoffre','offre','Nouvelle offre']);
  if(L('factures'))qa.push(['#factures','','fac','Factures']);
  if(L('pointage'))qa.push(['#pointage','','clock','Pointer aujourd\'hui']);
+ if(lvl('caisse')===2)qa.push(['#caisse','','cash','Caisse']);
+ if(L('epi'))qa.push(['#epi','','helmet','EPI']);
+ if(lvl('pointage')===2)qa.push(['#pointage','yqrec','user','Recruter']);
  if(L('equipe'))qa.push(['#equipe','','team','Ouvriers et chantiers']);
  // 6 derniers mois : montant des devis (TTC) par mois
  const now=new Date(),months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:MOIS[d.getMonth()],v:0})}
@@ -990,9 +1019,9 @@ function animateView(changed){
 }
 
 /* ---------- historique des modifications ---------- */
-const HIST_MODS={devis:'Devis',factures:'Factures',offres:'Offres de services',pointage:'Pointage',equipe:'Ouvriers et chantiers',prix:'Prix et bibliothèque',entreprise:'Entreprise'};
+const HIST_MODS={devis:'Devis',factures:'Factures',offres:'Offres de services',pointage:'Pointage',equipe:'Ouvriers et chantiers',prix:'Prix et bibliothèque',entreprise:'Entreprise',caisse:'Caisse',epi:'EPI'};
 function histMod(path){const [c,id]=path.split('/');
- if(c==='devis'||c==='factures'||c==='offres')return c;if(c==='pointages')return 'pointage';if(c==='ouvriers'||c==='chantiers')return 'equipe';
+ if(c==='devis'||c==='factures'||c==='offres'||c==='caisse')return c;if(c==='epi'||c==='epimv')return 'epi';if(c==='config'&&id==='caisse')return 'caisse';if(c==='pointages')return 'pointage';if(c==='ouvriers'||c==='chantiers')return 'equipe';
  if(c==='config')return (id==='entreprise'||id==='logo')?'entreprise':'prix';return null}
 function histLabel(path,data){const [c,id]=path.split('/');const x=data||(S[c]&&S[c][id])||{};
  switch(c){
@@ -1000,9 +1029,12 @@ function histLabel(path,data){const [c,id]=path.split('/');const x=data||(S[c]&&
   case 'factures':return 'Facture '+(x.num||'')+(S.devis[x.devisId]?.client?.nom?' – '+S.devis[x.devisId].client.nom:'');
   case 'offres':return 'Offre '+(x.num||'')+(x.client?.nom?' – '+x.client.nom:'');
   case 'ouvriers':return 'Ouvrier '+(x.nom||'');
+  case 'caisse':return x.kind==='arr'?'Arrêté de caisse du '+dfr(x.date):((x.type==='E'?'Entrée ':'Sortie ')+(x.num||'')+' – '+(x.libelle||'')+' ('+grp(x.montant||0)+')');
+  case 'epi':return 'EPI '+(x.nom||'');
+  case 'epimv':return (x.type==='dotation'?'Dotation ':x.type==='entree'?'Entrée stock ':'Mouvement ')+(S.epi[x.item]?.nom||'EPI')+(S.ouvriers[x.ouvrier]?' – '+S.ouvriers[x.ouvrier].nom:'');
   case 'chantiers':return 'Chantier '+(x.nom||'');
   case 'pointages':{const [ch,w]=id.split('_');return 'Pointage '+(S.chantiers[ch]?.nom||'')+(w?' – semaine du '+dfr(w):'')}
-  case 'config':return {entreprise:'Informations de l\'entreprise',logo:'Logo',catalogue:'Bibliothèque d\'ouvrages',marche:'Bordereau des prix du marché',grades:'Grille des taux journaliers'}[id]||id;
+  case 'config':return {entreprise:'Informations de l\'entreprise',logo:'Logo',catalogue:'Bibliothèque d\'ouvrages',marche:'Bordereau des prix du marché',grades:'Grille des taux journaliers',caisse:'Réglages de la caisse'}[id]||id;
  }return path}
 const histUser=()=>needLogin()?(SY.sess?.me?.nom||SY.sess?.me?.username||'?'):'Administrateur';
 const HC={},HT={};
@@ -1258,6 +1290,437 @@ function xInput(el){
  return false;
 }
 
+/* ========== CAISSE, EPI, POINTAGE (recrutement / fiches) ========== */
+const CAISSE0={ouv:0,dateOuv:'',seuil:50000,
+ catsE:['Approvisionnement (banque)','Encaissement client','Avance sur marché','Remboursement','Autre entrée'],
+ catsS:['Achat matériaux','Carburant et transport','Location matériel et engins','Paiement main d\'œuvre','Avance au personnel','Achat EPI','Petit outillage','Frais de chantier divers','Restauration','Téléphone et internet','Frais administratifs','Autre dépense']};
+const PAY_MODES=['Espèces','Wave','Orange Money','Chèque','Virement'];
+const BILLETS=[10000,5000,2000,1000,500],PIECES=[500,250,200,100,50,25,10,5];
+const cCfg=()=>({...CAISSE0,...(S.caisseCfg||{})});
+let cTab='journal',cEdit=null,cNewType=null,cF={du:'',au:'',type:'',cat:'',ch:'',q:''},cBill={};
+const cOps=()=>Object.values(S.caisse||{}).filter(x=>x.kind!=='arr').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.t||0)-(b.t||0));
+const cArrs=()=>Object.values(S.caisse||{}).filter(x=>x.kind==='arr').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.t||0)-(a.t||0));
+function cSoldeAt(d){const c=cCfg();let s=N(c.ouv);for(const o of cOps()){if(d&&o.date>d)break;s+=o.type==='E'?N(o.montant):-N(o.montant)}return s}
+function cNextNum(type){const y=new Date().getFullYear(),pre=type==='E'?'PCE':'PCS';let m=0;const re=new RegExp('^'+pre+'-'+y+'-(\\d+)$');for(const x of Object.values(S.caisse||{})){const r=re.exec(x.num||'');if(r)m=Math.max(m,+r[1])}return pre+'-'+y+'-'+String(m+1).padStart(3,'0')}
+const chName=id=>S.chantiers[id]?.nom||'';
+const chOpts=(sel,empty)=>`<option value="">${esc(empty||'—')}</option>`+Object.values(S.chantiers).sort((a,b)=>(a.nom||'').localeCompare(b.nom||'')).map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.nom)}</option>`).join('');
+const ouvList=()=>Object.values(S.ouvriers).filter(o=>!o.supprime).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+const tabs=(cur,act,T)=>`<div class="ptabs" role="tablist">${T.map(([k,l])=>`<button role="tab" class="ptab${cur===k?' on':''}" aria-selected="${cur===k}" data-a="${act}" data-t="${k}">${l}</button>`).join('')}</div>`;
+function cFiltered(){const f=cF;const q=f.q.toLowerCase();
+ return cOps().filter(o=>(!f.du||o.date>=f.du)&&(!f.au||o.date<=f.au)&&(!f.type||o.type===f.type)&&(!f.cat||o.cat===f.cat)&&(!f.ch||o.chantier===f.ch)&&(!q||[o.libelle,o.tiers,o.num,o.cat,o.ref].join(' ').toLowerCase().includes(q)))}
+
+function vCaisse(){
+ const c=cCfg(),sol=cSoldeAt(),m0=today().slice(0,7);
+ let eM=0,sM=0,nM=0;for(const o of cOps())if((o.date||'').startsWith(m0)){nM++;if(o.type==='E')eM+=N(o.montant);else sM+=N(o.montant)}
+ const low=sol<N(c.seuil);
+ return `<div class="row"><h2 class="sp">Gestion de caisse</h2>${canEditView('caisse')?`<button class="pri" data-a="ycnew" data-v="E">+ Entrée</button><button class="pri" data-a="ycnew" data-v="S" style="background:linear-gradient(135deg,#b23a33,#8f2b25)">− Sortie</button>`:''}</div>
+ <div class="kpis">
+  <div class="kpi hot"><span>Solde de caisse</span><b data-count="${Math.round(sol)}" data-fmt="F">${F(sol)}</b>${low?`<small>⚠ Sous le seuil d'alerte de ${F(c.seuil)}</small>`:''}</div>
+  <div class="kpi"><span>Entrées du mois</span><b>${F(eM)}</b></div>
+  <div class="kpi"><span>Sorties du mois</span><b>${F(sM)}</b></div>
+  <div class="kpi"><span>Opérations du mois</span><b>${nM}</b></div>
+ </div>
+ ${tabs(cTab,'yctab',[['journal','Journal de caisse'],['arrete','Arrêté de caisse'],['etats','États'],['reglages','Réglages']])}
+ ${cTab==='arrete'?vCArrete():cTab==='etats'?vCEtats():cTab==='reglages'?vCReglages():vCJournal()}`;
+}
+function vCForm(){
+ const o=cEdit?S.caisse[cEdit]:null;const t=o?o.type:cNewType;if(!t)return '';const c=cCfg();const cats=t==='E'?c.catsE:c.catsS;
+ return `<form id="fcaisse" class="card cform ${t==='E'?'in':'out'}" autocomplete="off">
+  <div class="row"><h3 class="sp">${o?'Modifier l\'opération '+esc(o.num):t==='E'?'Nouvelle entrée de caisse':'Nouvelle sortie de caisse'}</h3><button type="button" class="ghost sm" data-a="yccancel">Annuler</button></div>
+  <div class="grid g2">
+   <label>Date<input type="date" name="date" value="${esc(o?.date||today())}" required></label>
+   <label>Montant (FCFA)<input name="montant" inputmode="numeric" value="${esc(o?.montant??'')}" required placeholder="25000"></label>
+   <label>Catégorie<select name="cat">${cats.concat(o&&!cats.includes(o.cat)?[o.cat]:[]).map(x=>`<option ${x===o?.cat?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+   <label>Libellé / motif<input name="libelle" value="${esc(o?.libelle||'')}" required placeholder="${t==='E'?'Retrait banque pour la semaine':'Achat de 20 sacs de ciment'}"></label>
+   <label>${t==='E'?'Remis par':'Bénéficiaire'}<input name="tiers" value="${esc(o?.tiers||'')}"></label>
+   <label>Chantier<select name="chantier">${chOpts(o?.chantier,'Aucun (frais généraux)')}</select></label>
+   <label>Mode de paiement<select name="mode">${PAY_MODES.map(x=>`<option ${x===(o?.mode||'Espèces')?'selected':''}>${x}</option>`).join('')}</select></label>
+   <label>N° de facture / référence<input name="ref" value="${esc(o?.ref||'')}"></label>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="pri">${o?'Enregistrer':'Ajouter l\'opération'}</button>${!o?`<label class="ck" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="bon" style="width:18px;min-height:18px"> Imprimer le bon de caisse</label>`:''}</div>
+ </form>`;
+}
+function vCJournal(){
+ const c=cCfg(),ops=cFiltered();const all=cOps();
+ let run=N(c.ouv);const sol={};for(const o of all){run+=o.type==='E'?N(o.montant):-N(o.montant);sol[o.id]=run}
+ let tE=0,tS=0;for(const o of ops){if(o.type==='E')tE+=N(o.montant);else tS+=N(o.montant)}
+ const cats=[...new Set([...c.catsE,...c.catsS,...all.map(o=>o.cat)])].filter(Boolean);
+ const ed=canEditView('caisse');
+ return `${vCForm()}
+ <div class="card filt"><div class="grid g4">
+  <label>Du<input type="date" data-cf2="du" value="${esc(cF.du)}"></label><label>Au<input type="date" data-cf2="au" value="${esc(cF.au)}"></label>
+  <label>Type<select data-cf2="type"><option value="">Entrées et sorties</option><option value="E" ${cF.type==='E'?'selected':''}>Entrées</option><option value="S" ${cF.type==='S'?'selected':''}>Sorties</option></select></label>
+  <label>Catégorie<select data-cf2="cat"><option value="">Toutes</option>${cats.map(x=>`<option ${x===cF.cat?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+  <label>Chantier<select data-cf2="ch">${chOpts(cF.ch,'Tous')}</select></label>
+  <label>Recherche<input type="search" data-cf2="q" value="${esc(cF.q)}" placeholder="libellé, bénéficiaire, n°"></label>
+ </div><div class="row" style="margin-top:8px"><span class="small muted">${ops.length} opération${ops.length>1?'s':''} · entrées <b style="color:var(--grn2)">${F(tE)}</b> · sorties <b style="color:var(--ko)">${F(tS)}</b></span><span class="sp"></span>
+  <button class="sm ghost" data-a="ycfreset">Effacer les filtres</button><button class="sm" data-a="ycpdf">Brouillard de caisse (PDF)</button><button class="sm" data-a="yccsv">Exporter CSV</button></div></div>
+ ${ops.length?`<div class="scroll"><table class="cj"><thead><tr><th>Date</th><th>N° pièce</th><th>Libellé</th><th>Catégorie</th><th>Chantier</th><th>Mode</th><th class="num">Entrée</th><th class="num">Sortie</th><th class="num">Solde</th><th></th></tr></thead><tbody>
+ ${ops.slice().reverse().map(o=>`<tr data-id="${esc(o.id)}" class="${o.type==='E'?'ce':'cs'}"><td>${dfr(o.date)}</td><td class="small">${esc(o.num)}</td><td><b>${esc(o.libelle)}</b>${o.tiers?`<div class="small muted">${o.type==='E'?'Remis par':'Bénéficiaire'} : ${esc(o.tiers)}</div>`:''}</td><td><span class="pill ${o.type==='E'?'pe':'ps'}">${esc(o.cat)}</span></td><td class="small">${esc(chName(o.chantier))}</td><td class="small">${esc(o.mode||'')}</td>
+  <td class="num">${o.type==='E'?'<b style="color:var(--grn2)">+'+grp(o.montant)+'</b>':''}</td><td class="num">${o.type==='S'?'<b style="color:var(--ko)">−'+grp(o.montant)+'</b>':''}</td><td class="num">${grp(sol[o.id])}</td>
+  <td class="act"><button class="sm ghost" data-a="ycbon" title="Bon de caisse PDF">Bon</button>${ed?`<button class="sm ghost" data-a="ycedit">Modifier</button><button class="sm ghost danger" data-a="ycdel">Suppr.</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div>`:`<div class="empty"><h3>Aucune opération</h3><p class="muted">Enregistrez les entrées (approvisionnements, encaissements) et les sorties (achats, paiements) de la caisse. Le solde se calcule automatiquement.</p></div>`}`;
+}
+function vCArrete(){
+ const sol=cSoldeAt(today());let tot=0;const line=pre=>v=>{const k=pre+v,n=N(cBill[k]);tot+=n*v;return `<label class="bl"><span>${grp(v)}</span><input data-bill="${k}" inputmode="numeric" value="${esc(cBill[k]??'')}" placeholder="0"><b>${grp(n*v)}</b></label>`};
+ const bl=BILLETS.map(line('b')).join(''),pc=PIECES.map(line('p')).join('');const ec=tot-sol;
+ return `<p class="small muted">Comptez l'argent présent dans la caisse : saisissez le nombre de billets et de pièces. L'application calcule le total et l'écart avec le solde théorique du journal.</p>
+ <div class="cols"><div class="card"><h3>Billets</h3><div class="bills">${bl}</div><h3 style="margin-top:14px">Pièces</h3><div class="bills">${pc}</div></div>
+ <div class="card"><h3>Résultat du comptage</h3>
+  <div class="tot2"><span>Solde théorique au ${dfr(today())}</span><b>${F(sol)}</b></div>
+  <div class="tot2"><span>Total compté</span><b id="cbtot">${F(tot)}</b></div>
+  <div class="tot2 big"><span>Écart</span><b id="cbec" style="color:${Math.abs(ec)<1?'var(--grn2)':'var(--ko)'}">${ec>0?'+':''}${F(ec)}</b></div>
+  <label>Observation<input id="cbnote" placeholder="Ex. écart justifié par un reçu manquant"></label>
+  ${canEditView('caisse')?`<div class="row" style="margin-top:12px"><button class="pri" data-a="ycarr">Enregistrer l'arrêté et imprimer le PV</button><button class="ghost sm" data-a="ycbreset">Remettre à zéro</button></div>`:''}
+ </div></div>
+ <section class="sec"><h3>Arrêtés précédents</h3>${cArrs().length?`<table class="stack"><thead><tr><th>Date</th><th class="num">Théorique</th><th class="num">Compté</th><th class="num">Écart</th><th>Observation</th><th>Par</th><th></th></tr></thead><tbody>${cArrs().map(a=>`<tr data-id="${esc(a.id)}"><td>${dfr(a.date)}</td><td class="num">${grp(a.theo)}</td><td class="num">${grp(a.compte)}</td><td class="num" style="color:${Math.abs(a.ecart)<1?'var(--grn2)':'var(--ko)'}">${a.ecart>0?'+':''}${grp(a.ecart)}</td><td class="small">${esc(a.note||'')}</td><td class="small">${esc(a.by||'')}</td><td><button class="sm ghost" data-a="ycarrpdf">PV (PDF)</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Aucun arrêté enregistré.</p>'}</section>`;
+}
+function vCEtats(){
+ const ops=cFiltered();const byC={},byCh={},byM={};
+ for(const o of ops){const k=(o.type==='E'?'E|':'S|')+o.cat;byC[k]=(byC[k]||0)+N(o.montant);
+  if(o.type==='S'){const ch=chName(o.chantier)||'Frais généraux';byCh[ch]=(byCh[ch]||0)+N(o.montant)}
+  const m=(o.date||'').slice(0,7);byM[m]=byM[m]||{E:0,S:0};byM[m][o.type]+=N(o.montant)}
+ const bars=(obj,col)=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%;background:${col}"></i></div><b>${grp(v)}</b></div>`).join(''):'<p class="small muted">Aucune donnée.</p>'};
+ const sE={},sS={};for(const [k,v] of Object.entries(byC)){const [t,c2]=k.split('|');(t==='E'?sE:sS)[c2]=v}
+ const months=Object.keys(byM).sort().slice(-6);const mx=Math.max(1,...months.map(m=>Math.max(byM[m].E,byM[m].S)));
+ return `<p class="small muted">Les états suivent les filtres du journal (période, chantier…). ${cF.du||cF.au?'Période : '+(cF.du?dfr(cF.du):'début')+' → '+(cF.au?dfr(cF.au):'aujourd\'hui'):'Toute la période.'}</p>
+ <div class="cols"><div class="card"><h3>Sorties par catégorie</h3>${bars(sS,'linear-gradient(90deg,#e0605a,#b23a33)')}</div><div class="card"><h3>Entrées par catégorie</h3>${bars(sE,'linear-gradient(90deg,#72b73b,#4e8a24)')}</div></div>
+ <div class="cols" style="margin-top:16px"><div class="card"><h3>Dépenses par chantier</h3>${bars(byCh,'linear-gradient(90deg,#1d56a8,#163e7f)')}</div>
+ <div class="card"><h3>Entrées et sorties par mois</h3>${months.length?`<div class="chart2">${months.map(m=>`<div class="mc"><div class="b2"><i class="e" style="height:${byM[m].E/mx*100}%" title="Entrées ${grp(byM[m].E)}"></i><i class="s" style="height:${byM[m].S/mx*100}%" title="Sorties ${grp(byM[m].S)}"></i></div><span>${MOIS[+m.slice(5)-1]}</span></div>`).join('')}</div><div class="legend"><span><i style="background:#72b73b"></i>Entrées</span><span><i style="background:#e0605a"></i>Sorties</span></div>`:'<p class="small muted">Aucune donnée.</p>'}</div></div>
+ <div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="ycetatpdf">Rapport de caisse (PDF)</button></div>`;
+}
+function vCReglages(){const c=cCfg();const ed=canEditView('caisse');
+ return `<div class="card grid g2">
+  <label>Solde d'ouverture (FCFA)<input data-cc="ouv" inputmode="numeric" value="${esc(c.ouv)}"></label>
+  <label>Date d'ouverture<input type="date" data-cc="dateOuv" value="${esc(c.dateOuv)}"></label>
+  <label>Seuil d'alerte du solde (FCFA)<input data-cc="seuil" inputmode="numeric" value="${esc(c.seuil)}"></label></div>
+ <div class="cols" style="margin-top:16px"><div class="card"><h3>Catégories d'entrées</h3><textarea data-cc="catsE" rows="8">${esc(c.catsE.join('\n'))}</textarea><p class="small muted">Une catégorie par ligne.</p></div>
+ <div class="card"><h3>Catégories de sorties</h3><textarea data-cc="catsS" rows="12">${esc(c.catsS.join('\n'))}</textarea><p class="small muted">Une catégorie par ligne.</p></div></div>
+ ${ed?'':'<p class="small muted">Lecture seule.</p>'}`;
+}
+function cSaveCfg(k,v){const c={...cCfg()};c[k]=(k==='catsE'||k==='catsS')?String(v).split('\n').map(s=>s.trim()).filter(Boolean):(k==='dateOuv'?v:N(v));put('config/caisse',c)}
+async function bonPDF(o){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=doc.internal.pageSize.getWidth();
+ let y=pdfHeader(doc,(o.type==='E'?'BON D\'ENTRÉE DE CAISSE':'BON DE SORTIE DE CAISSE'),['N° '+o.num,'Date : '+dfr(o.date)]);
+ doc.setDrawColor(22,62,127);doc.setLineWidth(.4);doc.roundedRect(16,y,W-32,16,2,2);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(22,62,127);doc.text(F(o.montant),W/2,y+10.5,{align:'center'});y+=22;
+ doc.setTextColor(26,29,33);doc.setFontSize(10);
+ const L=[['Montant en lettres',enLettres(N(o.montant))+' francs CFA'],['Motif',o.libelle||''],['Catégorie',o.cat||''],[o.type==='E'?'Remis par':'Bénéficiaire',o.tiers||''],['Chantier',chName(o.chantier)||'Frais généraux'],['Mode de paiement',o.mode||''],['Référence',o.ref||'']];
+ doc.autoTable({startY:y,body:L,theme:'plain',styles:{fontSize:10,cellPadding:2.2},columnStyles:{0:{fontStyle:'bold',cellWidth:48,textColor:[22,62,127]}},margin:{left:16,right:16}});
+ y=doc.lastAutoTable.finalY+14;const cw=(W-32)/3;
+ ['Le caissier',o.type==='E'?'Le déposant':'Le bénéficiaire','Visa de la direction'].forEach((t,i)=>{doc.setFont('helvetica','bold');doc.text(t,16+cw*i+cw/2,y,{align:'center'});doc.setDrawColor(180);doc.rect(16+cw*i+4,y+3,cw-8,24)});
+ pdfFooter(doc);await save('Bon-caisse-'+o.num+'.pdf',doc.output('blob'));
+}
+async function brouillardPDF(){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});const ops=cFiltered();const c=cCfg();
+ const d0=cF.du||(ops[0]?.date)||today(),d1=cF.au||today();const soIn=cF.du?cSoldeAt(addDays(cF.du,-1)):N(c.ouv);
+ let y=pdfHeader(doc,'BROUILLARD DE CAISSE',['Du '+dfr(d0)+' au '+dfr(d1),cF.ch?'Chantier : '+chName(cF.ch):'Tous chantiers']);
+ let run=soIn,tE=0,tS=0;const filt=!!(cF.type||cF.cat||cF.ch||cF.q);
+ const body=[[{content:'Solde initial',colSpan:8,styles:{fontStyle:'bold'}},{content:filt?'':grp(soIn),styles:{halign:'right',fontStyle:'bold'}}]];
+ for(const o of ops){const m=N(o.montant);if(o.type==='E'){tE+=m;run+=m}else{tS+=m;run-=m}
+  body.push([dfr(o.date),o.num,o.libelle+(o.tiers?' ('+o.tiers+')':''),o.cat,chName(o.chantier),o.mode||'',o.type==='E'?grp(m):'',o.type==='S'?grp(m):'',filt?'':grp(run)])}
+ body.push([{content:'TOTAUX',colSpan:6,styles:{fontStyle:'bold',halign:'right'}},{content:grp(tE),styles:{fontStyle:'bold',halign:'right'}},{content:grp(tS),styles:{fontStyle:'bold',halign:'right'}},{content:filt?'':grp(run),styles:{fontStyle:'bold',halign:'right'}}]);
+ doc.autoTable({startY:y,head:[['Date','N° pièce','Libellé','Catégorie','Chantier','Mode','Entrée','Sortie','Solde']],body,theme:'grid',styles:{fontSize:8.5,cellPadding:1.8,lineColor:[221,225,229]},headStyles:{fillColor:[22,62,127],textColor:255},columnStyles:{6:{halign:'right'},7:{halign:'right'},8:{halign:'right'}},margin:{top:44,bottom:24,left:14,right:14}});
+ y=doc.lastAutoTable.finalY+10;doc.setFontSize(10);doc.text('Le caissier',30,y);doc.text('Visa de la direction',doc.internal.pageSize.getWidth()-80,y);
+ pdfFooter(doc);await save('Brouillard-caisse-'+d0+'-'+d1+'.pdf',doc.output('blob'));
+}
+async function caisseCSV(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const L=[['Date','N° pièce','Type','Libellé','Tiers','Catégorie','Chantier','Mode','Référence','Entrée','Sortie'].map(q).join(';')];
+ for(const o of cFiltered())L.push([dfr(o.date),o.num,o.type==='E'?'Entrée':'Sortie',o.libelle,o.tiers,o.cat,chName(o.chantier),o.mode,o.ref,o.type==='E'?o.montant:'',o.type==='S'?o.montant:''].map(q).join(';'));
+ await save('Caisse-'+today()+'.csv',new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}))}
+async function arretePDF(a){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=doc.internal.pageSize.getWidth();
+ let y=pdfHeader(doc,'PROCÈS-VERBAL D\'ARRÊTÉ DE CAISSE',['Date : '+dfr(a.date),'Établi par : '+(a.by||'')]);
+ const rows=[...BILLETS.map(v=>['Billet de '+grp(v),N(a.bill?.[v]),grp(N(a.bill?.[v])*v)]),...PIECES.map(v=>['Pièce de '+grp(v),N(a.billP?.[v]),grp(N(a.billP?.[v])*v)])].filter(r=>N(r[1]));
+ doc.autoTable({startY:y,head:[['Billetage','Nombre','Montant']],body:rows.length?rows:[['Aucun billet saisi','','']],theme:'grid',styles:{fontSize:9.5},headStyles:{fillColor:[22,62,127]},columnStyles:{1:{halign:'center'},2:{halign:'right'}},margin:{left:16,right:16,top:44,bottom:24}});
+ y=doc.lastAutoTable.finalY+6;
+ doc.autoTable({startY:y,body:[['Solde théorique (journal de caisse)',F(a.theo)],['Total compté',F(a.compte)],['Écart',(a.ecart>0?'+':'')+F(a.ecart)],['Observation',a.note||'']],theme:'plain',styles:{fontSize:10.5},columnStyles:{0:{fontStyle:'bold',textColor:[22,62,127],cellWidth:80},1:{halign:'right'}},margin:{left:16,right:16}});
+ y=doc.lastAutoTable.finalY+8;doc.setFontSize(10);doc.text('Arrêté la caisse à la somme de '+enLettres(a.compte)+' francs CFA.',16,y);
+ y+=14;doc.setFont('helvetica','bold');doc.text('Le caissier',30,y);doc.text('La direction',W-60,y);
+ pdfFooter(doc);await save('Arrete-caisse-'+a.date+'.pdf',doc.output('blob'));
+}
+async function etatCaissePDF(){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const ops=cFiltered();
+ let y=pdfHeader(doc,'RAPPORT DE CAISSE',[(cF.du?dfr(cF.du):'Début')+' → '+(cF.au?dfr(cF.au):dfr(today())),'Solde actuel : '+F(cSoldeAt())]);
+ const agg=(f)=>{const o={};for(const x of ops){const k=f(x);if(k==null)continue;o[k]=(o[k]||0)+N(x.montant)}return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,grp(v)])};
+ const T=(title,rows)=>{doc.autoTable({startY:y,head:[[title,'Montant (FCFA)']],body:rows.length?rows:[['Aucune donnée','']],theme:'grid',styles:{fontSize:9.5},headStyles:{fillColor:[22,62,127]},columnStyles:{1:{halign:'right'}},margin:{left:16,right:16,top:44,bottom:24}});y=doc.lastAutoTable.finalY+6};
+ T('Entrées par catégorie',agg(x=>x.type==='E'?x.cat:null));T('Sorties par catégorie',agg(x=>x.type==='S'?x.cat:null));T('Dépenses par chantier',agg(x=>x.type==='S'?(chName(x.chantier)||'Frais généraux'):null));
+ pdfFooter(doc);await save('Rapport-caisse-'+today()+'.pdf',doc.output('blob'));
+}
+
+/* ---------- EPI ---------- */
+const EPI0=[['Casque de chantier','Protection de la tête',365],['Gilet haute visibilité','Signalisation',180],['Chaussures de sécurité','Protection des pieds',180],['Bottes de sécurité','Protection des pieds',180],['Gants de manutention','Protection des mains',30],['Lunettes de protection','Protection des yeux',180],['Bouchons d\'oreille','Protection auditive',30],['Masque anti-poussière FFP2','Protection respiratoire',7],['Harnais antichute','Travail en hauteur',1825],['Combinaison de travail','Vêtement de travail',180]];
+let eTab='stock',eDotO='',eFicheO='';
+const epiItems=()=>Object.values(S.epi||{}).filter(x=>!x.supprime).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+const epiMv=()=>Object.values(S.epimv||{}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.t||0)-(a.t||0));
+function epiStock(id){const it=S.epi[id];let s=N(it?.stock0);for(const m of Object.values(S.epimv||{}))if(m.item===id){const q=N(m.qte);if(m.type==='entree'||m.type==='retour')s+=q;else if(m.type==='dotation'||m.type==='rebut')s-=q}return s}
+function epiDue(){const last={};for(const m of Object.values(S.epimv||{}))if(m.type==='dotation'&&m.ouvrier){const k=m.ouvrier+'|'+m.item;if(!last[k]||m.date>last[k].date)last[k]=m}
+ const out=[];const td=today();for(const m of Object.values(last)){const it=S.epi[m.item],o=S.ouvriers[m.ouvrier];if(!it||!o||o.supprime||o.actif===false||!N(it.duree))continue;
+  const due=addDays(m.date,N(it.duree));const days=Math.round((dparse(due)-dparse(td))/864e5);if(days<=15)out.push({m,it,o,due,days})}
+ return out.sort((a,b)=>a.days-b.days)}
+function epiSeed(){for(const [nom,cat,duree] of EPI0){const id=uid();put('epi/'+id,{id,nom,cat,duree,stock0:0,seuil:5,prix:'',t:Date.now()})}render();toast('Liste d\'EPI standard ajoutée')}
+function vEpi(){
+ const it=epiItems(),due=epiDue();const low=it.filter(x=>epiStock(x.id)<=N(x.seuil));
+ const noEpi=ouvList().filter(o=>o.actif!==false&&!Object.values(S.epimv||{}).some(m=>m.type==='dotation'&&m.ouvrier===o.id));
+ return `<div class="row"><h2 class="sp">Équipements de protection individuelle (EPI)</h2></div>
+ <div class="kpis">
+  <div class="kpi"><span>Articles suivis</span><b>${it.length}</b></div>
+  <div class="kpi ${low.length?'hot':''}"><span>Stock bas ou en rupture</span><b>${low.length}</b></div>
+  <div class="kpi ${due.length?'hot':''}"><span>À renouveler (15 jours)</span><b>${due.length}</b></div>
+  <div class="kpi"><span>Ouvriers sans dotation</span><b>${noEpi.length}</b></div>
+ </div>
+ ${tabs(eTab,'yetab',[['stock','Stock'],['dotations','Dotations'],['renouv','À renouveler'+(due.length?' ('+due.length+')':'')],['fiches','Fiches EPI']])}
+ ${eTab==='dotations'?vEDot():eTab==='renouv'?vERen(due,noEpi):eTab==='fiches'?vEFiches():vEStock()}`;
+}
+function vEStock(){const it=epiItems(),ed=canEditView('epi');
+ if(!it.length)return `<div class="empty"><h3>Aucun EPI enregistré</h3><p class="muted">Commencez avec la liste standard du BTP (casque, gilet, chaussures, gants, lunettes, harnais…) puis ajustez-la.</p>${ed?'<button class="pri" data-a="yeseed">Ajouter la liste standard</button>':''}</div>${ed?vEAddItem():''}`;
+ return `<div class="scroll"><table class="stack"><thead><tr><th>Article</th><th>Catégorie</th><th class="num">Stock</th><th>Seuil d'alerte</th><th>Durée de vie (jours)</th><th>Prix unitaire</th><th>État</th>${ed?'<th></th>':''}</tr></thead><tbody>
+ ${it.map(x=>{const s=epiStock(x.id),st=s<=0?['Rupture','ko']:s<=N(x.seuil)?['Stock bas','warn']:['Disponible','ok'];return `<tr data-id="${esc(x.id)}"><td><input data-ei="nom" value="${esc(x.nom)}" aria-label="Article" style="font-weight:600"></td><td><input data-ei="cat" value="${esc(x.cat||'')}" aria-label="Catégorie"></td><td class="num"><b style="font-size:17px">${grp(s)}</b></td>
+  <td><input data-ei="seuil" inputmode="numeric" value="${esc(x.seuil??'')}" style="max-width:80px" aria-label="Seuil"></td><td><input data-ei="duree" inputmode="numeric" value="${esc(x.duree??'')}" style="max-width:90px" aria-label="Durée de vie"></td><td><input data-ei="prix" inputmode="numeric" value="${esc(x.prix??'')}" style="max-width:100px" aria-label="Prix"></td>
+  <td><span class="pill st-${st[1]}">${st[0]}</span></td>${ed?'<td><button class="sm ghost danger" data-a="yeidel">Retirer</button></td>':''}</tr>`}).join('')}
+ </tbody></table></div>
+ ${ed?`<div class="cols" style="margin-top:16px">
+  <form id="fepient" class="card" autocomplete="off"><h3>Entrée en stock (achat, livraison)</h3><div class="grid g2">
+   <label>Article<select name="item" required>${it.map(x=>`<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join('')}</select></label>
+   <label>Quantité<input name="qte" inputmode="numeric" required placeholder="10"></label>
+   <label>Date<input type="date" name="date" value="${today()}"></label>
+   <label>Fournisseur<input name="four"></label>
+   <label>Prix unitaire (FCFA)<input name="prix" inputmode="numeric" placeholder="optionnel"></label>
+   ${lvl('caisse')===2?`<label class="ck" style="align-self:end;display:flex;gap:6px;align-items:center"><input type="checkbox" name="caisse" style="width:18px;min-height:18px"> Enregistrer la dépense en caisse</label>`:'<div></div>'}
+  </div><div style="margin-top:10px"><button class="pri">Ajouter au stock</button></div></form>
+  ${vEAddItem()}</div>`:''}
+ <div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="yeinvpdf">Inventaire du stock (PDF)</button></div>`;
+}
+const vEAddItem=()=>`<form id="fepiitem" class="card" autocomplete="off"><h3>Nouvel article</h3><div class="grid g2">
+  <label>Désignation<input name="nom" required placeholder="Casque de chantier"></label><label>Catégorie<input name="cat" placeholder="Protection de la tête"></label>
+  <label>Stock initial<input name="stock0" inputmode="numeric" placeholder="0"></label><label>Seuil d'alerte<input name="seuil" inputmode="numeric" value="5"></label>
+  <label>Durée de vie (jours)<input name="duree" inputmode="numeric" placeholder="180"></label><label>Prix unitaire (FCFA)<input name="prix" inputmode="numeric"></label>
+ </div><div style="margin-top:10px"><button class="pri">Ajouter l'article</button></div></form>`;
+function vEDot(){const it=epiItems(),ed=canEditView('epi');const ouv=ouvList().filter(o=>o.actif!==false);
+ const mv=epiMv().slice(0,60);const TL={entree:'Entrée en stock',dotation:'Dotation',retour:'Retour',rebut:'Rebut',perdu:'Perdu par l\'ouvrier'};
+ return `${ed&&it.length?`<form id="fepidot" class="card" autocomplete="off"><h3>Doter un ouvrier</h3><div class="grid g2">
+  <label>Ouvrier<select name="ouvrier" required><option value="">Choisir…</option>${ouv.map(o=>`<option value="${esc(o.id)}" ${o.id===eDotO?'selected':''}>${esc(o.nom)} · ${esc(o.metier||'')}</option>`).join('')}</select></label>
+  <label>Date<input type="date" name="date" value="${today()}"></label>
+  <label>Chantier<select name="chantier">${chOpts('','—')}</select></label><div></div></div>
+  <p class="small muted" style="margin:12px 0 6px">Cochez les équipements remis</p>
+  <div class="epick">${it.map(x=>{const s=epiStock(x.id);return `<label class="ep ${s<=0?'off':''}"><input type="checkbox" name="it" value="${esc(x.id)}" ${s<=0?'disabled':''}><span><b>${esc(x.nom)}</b><small>Stock : ${grp(s)}</small></span><input name="q_${esc(x.id)}" inputmode="numeric" value="1" aria-label="Quantité" class="q"><input name="t_${esc(x.id)}" placeholder="Taille" aria-label="Taille" class="q t"></label>`}).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="pri">Enregistrer la dotation</button><label class="ck" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="fiche" checked style="width:18px;min-height:18px"> Imprimer la fiche de dotation</label></div></form>`:it.length?'':'<p class="muted">Ajoutez d\'abord des articles dans l\'onglet Stock.</p>'}
+ <section class="sec"><h3>Mouvements récents</h3>${mv.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Article</th><th class="num">Qté</th><th>Ouvrier / fournisseur</th><th>Chantier</th>${ed?'<th></th>':''}</tr></thead><tbody>
+ ${mv.map(m=>`<tr data-id="${esc(m.id)}"><td>${dfr(m.date)}</td><td><span class="pill mv-${m.type}">${TL[m.type]||m.type}</span></td><td>${esc(S.epi[m.item]?.nom||'?')}${m.taille?' <span class="small muted">('+esc(m.taille)+')</span>':''}</td><td class="num">${grp(m.qte)}</td><td>${esc(S.ouvriers[m.ouvrier]?.nom||m.four||'')}</td><td class="small">${esc(chName(m.chantier))}</td>
+ ${ed?`<td class="act">${m.type==='dotation'?'<button class="sm ghost" data-a="yeret">Retour</button><button class="sm ghost" data-a="yerebut">Perdu</button>':''}<button class="sm ghost danger" data-a="yemvdel">Annuler</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Aucun mouvement.</p>'}</section>`;
+}
+function vERen(due,noEpi){const ed=canEditView('epi');
+ return `<p class="small muted">Chaque EPI a une durée de vie (onglet Stock). L'application signale les équipements dont le remplacement est dépassé ou arrive dans les 15 jours.</p>
+ ${due.length?`<table class="stack"><thead><tr><th>Ouvrier</th><th>Équipement</th><th>Remis le</th><th>À remplacer le</th><th>État</th>${ed?'<th></th>':''}</tr></thead><tbody>${due.map(d=>`<tr data-o="${esc(d.o.id)}"><td><b>${esc(d.o.nom)}</b></td><td>${esc(d.it.nom)}</td><td>${dfr(d.m.date)}</td><td>${dfr(d.due)}</td><td><span class="pill ${d.days<0?'st-ko':'st-warn'}">${d.days<0?'Dépassé de '+(-d.days)+' j':d.days===0?'Aujourd\'hui':'Dans '+d.days+' j'}</span></td>${ed?'<td><button class="sm" data-a="yedoto">Doter</button></td>':''}</tr>`).join('')}</tbody></table>`:'<div class="empty"><h3>Rien à renouveler</h3><p class="muted">Tous les EPI distribués sont encore dans leur durée de vie.</p></div>'}
+ <section class="sec"><h3>Ouvriers actifs sans aucune dotation</h3>${noEpi.length?`<div class="chips">${noEpi.map(o=>`<span class="chipo" data-o="${esc(o.id)}">${esc(o.nom)}${ed?' <button class="lnk" data-a="yedoto">Doter</button>':''}</span>`).join('')}</div>`:'<p class="small muted">Tous les ouvriers actifs ont reçu au moins un EPI.</p>'}</section>`;
+}
+function vEFiches(){const ouv=ouvList();const o=S.ouvriers[eFicheO];const mv=o?Object.values(S.epimv||{}).filter(m=>m.ouvrier===o.id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')):[];
+ return `<div class="card"><div class="row"><label style="min-width:260px">Ouvrier<select id="efo"><option value="">Choisir…</option>${ouv.map(x=>`<option value="${esc(x.id)}" ${x.id===eFicheO?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label><span class="sp"></span>${o?'<button class="pri" data-a="yefichepdf">Fiche de dotation EPI (PDF)</button>':''}<button data-a="yeemargpdf">Registre d'émargement vierge (PDF)</button></div></div>
+ ${o?(mv.length?`<table class="stack" style="margin-top:12px"><thead><tr><th>Date</th><th>Mouvement</th><th>Équipement</th><th>Taille</th><th class="num">Qté</th></tr></thead><tbody>${mv.map(m=>`<tr><td>${dfr(m.date)}</td><td>${m.type==='dotation'?'Remis':m.type==='retour'?'Rendu':'Perdu'}</td><td>${esc(S.epi[m.item]?.nom||'')}</td><td>${esc(m.taille||'')}</td><td class="num">${grp(m.qte)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin-top:12px">Aucun EPI remis à cet ouvrier.</p>'):''}`;
+}
+async function ficheEpiPDF(oid){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const o=S.ouvriers[oid];if(!o)return;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=doc.internal.pageSize.getWidth();
+ let y=pdfHeader(doc,'FICHE DE DOTATION EN EPI',['Édition du '+dfr(today())],['Nom : '+o.nom,'Fonction : '+oLabel(o),o.cni?'CNI : '+o.cni:'']);
+ const mv=Object.values(S.epimv||{}).filter(m=>m.ouvrier===oid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const body=mv.map(m=>{const it=S.epi[m.item]||{};return [dfr(m.date),m.type==='dotation'?'Remis':m.type==='retour'?'Rendu':'Perdu',it.nom||'',m.taille||'',grp(m.qte),m.type==='dotation'&&N(it.duree)?dfr(addDays(m.date,N(it.duree))):'','']});
+ doc.autoTable({startY:y,head:[['Date','Mouvement','Équipement','Taille','Qté','À remplacer le','Signature']],body:body.length?body:[['','','','','','','']],theme:'grid',styles:{fontSize:9,minCellHeight:9,valign:'middle'},headStyles:{fillColor:[22,62,127]},columnStyles:{6:{cellWidth:32}},margin:{left:16,right:16,top:44,bottom:24}});
+ y=doc.lastAutoTable.finalY+8;doc.setFontSize(9.5);
+ const t=doc.splitTextToSize('Je soussigné(e) reconnais avoir reçu les équipements de protection individuelle ci-dessus. Je m\'engage à les porter en permanence sur le chantier, à en prendre soin et à signaler toute détérioration. Les équipements restent la propriété de l\'entreprise.',W-32);doc.text(t,16,y);y+=t.length*4.6+10;
+ doc.setFont('helvetica','bold');doc.text('Signature de l\'ouvrier',30,y);doc.text('Le responsable sécurité / chef de chantier',W-90,y);
+ pdfFooter(doc);await save('Fiche-EPI-'+slug(o.nom)+'.pdf',doc.output('blob'));
+}
+async function emargEpiPDF(){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+ let y=pdfHeader(doc,'REGISTRE DE REMISE DES EPI',['Chantier : ........................................','Date : ....../....../..........']);
+ const body=ouvList().filter(o=>o.actif!==false).map(o=>[o.nom,o.metier||'','','','','','','']);for(let i=0;i<4;i++)body.push(['','','','','','','','']);
+ doc.autoTable({startY:y,head:[['Nom et prénom','Métier','Casque','Gilet','Chaussures','Gants','Autres','Signature']],body,theme:'grid',styles:{fontSize:9,minCellHeight:10,valign:'middle'},headStyles:{fillColor:[22,62,127]},columnStyles:{7:{cellWidth:40}},margin:{left:14,right:14,top:44,bottom:24}});
+ pdfFooter(doc);await save('Registre-EPI-'+today()+'.pdf',doc.output('blob'));
+}
+async function inventairePDF(){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+ let y=pdfHeader(doc,'INVENTAIRE DES EPI',['Au '+dfr(today())]);let tv=0;
+ const body=epiItems().map(x=>{const s=epiStock(x.id),v=s*N(x.prix);tv+=v;return [x.nom,x.cat||'',grp(s),grp(x.seuil||0),x.prix?grp(x.prix):'',v?grp(v):'',s<=0?'Rupture':s<=N(x.seuil)?'Stock bas':'OK']});
+ body.push([{content:'Valeur totale du stock',colSpan:5,styles:{fontStyle:'bold',halign:'right'}},{content:grp(tv),styles:{fontStyle:'bold',halign:'right'}},'']);
+ doc.autoTable({startY:y,head:[['Article','Catégorie','Stock','Seuil','Prix unit.','Valeur','État']],body,theme:'grid',styles:{fontSize:9.5},headStyles:{fillColor:[22,62,127]},columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}},margin:{left:16,right:16,top:44,bottom:24}});
+ pdfFooter(doc);await save('Inventaire-EPI-'+today()+'.pdf',doc.output('blob'));
+}
+
+/* ---------- POINTAGE : onglets ---------- */
+let pTab='heures',fpC='',fpW='',fpType='semaine',fpO='',fpM='';
+const CONTRATS=['Journalier','Tâcheron','CDD','CDI','Stagiaire'];
+function vPointage(){
+ const T=[['recrut','Nouveau recrutement'],['heures','Heures de pointage'],['fiche','Fiche de pointage']];
+ return `${tabs(pTab,'yptab',T)}${pTab==='recrut'?vRecrut():pTab==='fiche'?vFiche():vPtHeures()}`;
+}
+function vRecrut(){const ed=lvl('pointage')===2||lvl('equipe')===2;const td=today();
+ const rec=ouvList().filter(o=>o.embauche).sort((a,b)=>(b.embauche||'').localeCompare(a.embauche||'')).slice(0,30);
+ return `${ed?`<form id="frecrut" class="card" autocomplete="off"><h3>Fiche de recrutement</h3>
+  <p class="small muted" style="margin-top:0">Le nouvel ouvrier est ajouté à l'équipe et peut être pointé dès aujourd'hui sur le chantier choisi.</p>
+  <div class="grid g3">
+   <label>Nom et prénom<input name="nom" required placeholder="Moussa Diop"></label>
+   <label>Date de naissance<input type="date" name="naiss"></label>
+   <label>N° de CNI<input name="cni" inputmode="numeric"></label>
+   <label>Téléphone<input name="tel" inputmode="tel"></label>
+   <label>Adresse<input name="adresse"></label>
+   <label>Personne à prévenir (nom et téléphone)<input name="urgence"></label>
+   <label>Métier<select name="metier">${METIERS.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
+   <label>Expérience (années)<input name="exp" inputmode="decimal" placeholder="4"></label>
+   <label>Grade<select name="grade"><option value="">Selon l'expérience</option>${GRADES.map(g=>`<option value="${g.k}">${esc(g.n)} (${esc(g.x)})</option>`).join('')}</select></label>
+   <label>Taux journalier (FCFA)<input name="taux" inputmode="numeric" placeholder="Automatique selon la grille"></label>
+   <label>Type de contrat<select name="contrat">${CONTRATS.map(c=>`<option>${c}</option>`).join('')}</select></label>
+   <label>Date d'embauche<input type="date" name="embauche" value="${td}" required></label>
+   <label>Chantier d'affectation<select name="chantier">${chOpts(ptChantier,'Aucun pour l\'instant')}</select></label>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="pri">Recruter</button><label class="ck" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="fiche" checked style="width:18px;min-height:18px"> Imprimer la fiche de recrutement</label></div></form>`:''}
+ <section class="sec"><h3>Derniers recrutements</h3>${rec.length?`<table class="stack"><thead><tr><th>Nom</th><th>Métier · grade</th><th>Contrat</th><th>Embauché le</th><th>Taux / jour</th><th>Téléphone</th><th></th></tr></thead><tbody>${rec.map(o=>`<tr data-o="${esc(o.id)}"><td><b>${esc(o.nom)}</b></td><td>${esc(oLabel(o))}</td><td>${esc(o.contrat||'')}</td><td>${dfr(o.embauche)}</td><td class="num">${grp(tauxO(o))}</td><td>${esc(o.tel||'')}</td><td><button class="sm ghost" data-a="yrecpdf">Fiche (PDF)</button></td></tr>`).join('')}</tbody></table>`:'<p class="small muted">Aucun recrutement enregistré avec cette fiche.</p>'}</section>`;
+}
+async function recrutPDF(oid){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const o=S.ouvriers[oid];if(!o)return;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=doc.internal.pageSize.getWidth();
+ let y=pdfHeader(doc,'FICHE DE RECRUTEMENT',['Date d\'embauche : '+(o.embauche?dfr(o.embauche):'')]);
+ const sec=(t,rows)=>{doc.setFillColor(22,62,127);doc.rect(16,y,W-32,7,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(t,19,y+5);doc.setTextColor(26,29,33);y+=8;
+  doc.autoTable({startY:y,body:rows,theme:'grid',styles:{fontSize:10,cellPadding:2.4},columnStyles:{0:{fontStyle:'bold',cellWidth:62,fillColor:[244,247,251]}},margin:{left:16,right:16}});y=doc.lastAutoTable.finalY+6};
+ sec('IDENTITÉ',[['Nom et prénom',o.nom||''],['Date de naissance',o.naiss?dfr(o.naiss):''],['N° de CNI',o.cni||''],['Téléphone',o.tel||''],['Adresse',o.adresse||''],['Personne à prévenir',o.urgence||'']]);
+ sec('POSTE',[['Métier',o.metier||''],['Expérience',o.exp!==''&&o.exp!=null?o.exp+' an(s)':''],['Grade',gName(gradeOf(o))],['Type de contrat',o.contrat||''],['Taux journalier',F(tauxO(o))+' pour '+HJ()+' h de travail'],['Chantier d\'affectation',chName(o.chantierInit)||'']]);
+ doc.setFontSize(9.5);const t=doc.splitTextToSize('Horaires : '+HJ()+' h par jour, du lundi au samedi. Les heures au-delà de '+HJ()+' h sont payées en heures supplémentaires majorées de '+N(S.entreprise.hs)+' %. Le salaire est payé chaque semaine sur la base du pointage. Le port des équipements de protection individuelle remis par l\'entreprise est obligatoire.',W-32);doc.text(t,16,y);y+=t.length*4.6+12;
+ doc.setFont('helvetica','bold');doc.text('L\'ouvrier (lu et approuvé)',30,y);doc.text('Pour l\'entreprise',W-70,y);
+ pdfFooter(doc);await save('Recrutement-'+slug(o.nom)+'.pdf',doc.output('blob'));
+}
+function vFiche(){
+ const chs=Object.values(S.chantiers).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+ if(!fpC||!S.chantiers[fpC])fpC=ptChantier&&S.chantiers[ptChantier]?ptChantier:(chs[0]?.id||'');if(!fpW)fpW=monday(today());if(!fpM)fpM=today().slice(0,7);
+ const ouv=ouvList();
+ const T=[['semaine','Fiche hebdomadaire du chantier'],['vierge','Fiche vierge à remplir sur le chantier'],['individuelle','Fiche individuelle du mois']];
+ let prev='';
+ if(fpType!=='individuelle'&&fpC){const doc=ptDoc(fpC,fpW),ros=ptRoster(fpC,fpW);const days=JO.map(i=>addDays(fpW,i));
+  prev=ros.length?`<div class="scroll" style="margin-top:12px"><table class="pt"><thead><tr><th>Ouvrier</th>${days.map((d,i)=>`<th class="c">${JOURS[i]}<br><span class="small">${dparse(d).getDate()}</span></th>`).join('')}<th class="num">H. norm.</th><th class="num">H. sup</th></tr></thead><tbody>${ros.map(oid=>{const r=doc?.rows?.[oid],wc=weekCalc(doc,oid);return `<tr><td><b>${esc(S.ouvriers[oid].nom)}</b></td>${JO.map(i=>{const v=r?.d?.[i]??'';return `<td class="c small">${fpType==='vierge'?'':(v==='A'?'<b style="color:var(--ko)">A</b>':hl(v))}${fpType!=='vierge'&&r?.ta?.[i]?`<div class="muted" style="font-size:10px">${esc(r.ta[i])}–${esc(r.td?.[i]||'')}</div>`:''}</td>`}).join('')}<td class="num">${fpType==='vierge'?'':qf(wc.hn)}</td><td class="num">${fpType==='vierge'?'':wc.hs?qf(wc.hs):''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted" style="margin-top:12px">Aucun ouvrier sur ce chantier cette semaine.</p>'}
+ else if(fpO&&S.ouvriers[fpO]){const rows=ficheIndRows(fpO,fpM);let hn=0,hs=0;for(const r of rows){hn+=r.hn;hs+=r.hs}
+  prev=`<table class="stack" style="margin-top:12px"><thead><tr><th>Jour</th><th>Chantier</th><th>Arrivée</th><th>Départ</th><th class="num">H. normales</th><th class="num">H. sup</th></tr></thead><tbody>${rows.filter(r=>r.v!=='').map(r=>`<tr><td>${dfr(r.d)}</td><td>${esc(r.ch)}</td><td>${esc(r.ta)}</td><td>${esc(r.td)}</td><td class="num">${r.v==='A'?'<b style="color:var(--ko)">Absent</b>':qf(r.hn)}</td><td class="num">${r.hs?qf(r.hs):''}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Aucun pointage ce mois-ci.</td></tr>'}</tbody></table><p><b>Total : ${qf(hn)} h normales · ${qf(hs)} h supplémentaires</b></p>`}
+ return `<div class="card"><div class="chips" style="margin-bottom:10px">${T.map(([k,l])=>`<button class="sm" data-a="yfptype" data-v="${k}" aria-pressed="${fpType===k}">${l}</button>`).join('')}</div>
+ <div class="grid g3">${fpType==='individuelle'?`<label>Ouvrier<select id="fpo"><option value="">Choisir…</option>${ouv.map(o=>`<option value="${esc(o.id)}" ${o.id===fpO?'selected':''}>${esc(o.nom)}</option>`).join('')}</select></label><label>Mois<input type="month" id="fpm" value="${esc(fpM)}"></label>`
+  :`<label>Chantier<select id="fpc">${chs.map(c=>`<option value="${esc(c.id)}" ${c.id===fpC?'selected':''}>${esc(c.nom)}</option>`).join('')}</select></label><label>Semaine du (lundi)<input type="date" id="fpw" value="${esc(fpW)}"></label>`}
+ <div style="align-self:end"><button class="pri" data-a="yfppdf" style="width:100%">Imprimer la fiche (PDF)</button></div></div>
+ <p class="small muted" style="margin:10px 0 0">${fpType==='semaine'?'Reprend les heures saisies dans « Heures de pointage », avec les heures d\'arrivée et de départ, et une colonne d\'émargement.':fpType==='vierge'?'Feuille à imprimer pour le chef de chantier : noms des ouvriers pré-remplis, cases arrivée, départ et signature pour chaque jour.':'Récapitulatif jour par jour d\'un ouvrier sur un mois, tous chantiers confondus.'}</p></div>${prev}`;
+}
+function ficheIndRows(oid,m){const [y,mo]=m.split('-').map(Number);const n=new Date(y,mo,0).getDate();const out=[];
+ for(let d=1;d<=n;d++){const ds=y+'-'+pad(mo)+'-'+pad(d);const w=monday(ds),i=(dparse(ds).getDay()+6)%7;if(i===6)continue;
+  let hit=null;for(const p of Object.values(S.pointages)){if(p.semaine!==w)continue;const r=p.rows?.[oid];if(r&&r.d?.[i]!==''&&r.d?.[i]!=null){hit={p,r};break}}
+  if(!hit){out.push({d:ds,v:'',ch:'',ta:'',td:'',hn:0,hs:0});continue}
+  const v=hit.r.d[i],h=hv(v);out.push({d:ds,v,ch:chName(hit.p.chantier),ta:hit.r.ta?.[i]||'',td:hit.r.td?.[i]||'',hn:Math.min(h,HJ()),hs:Math.max(0,h-HJ())})}
+ return out}
+async function fichePtPDF(){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger.');return}
+ const {jsPDF}=window.jspdf;
+ if(fpType==='individuelle'){const o=S.ouvriers[fpO];if(!o){toast('Choisissez un ouvrier');return}
+  const doc=new jsPDF({unit:'mm',format:'a4'});const [y0,m0]=fpM.split('-').map(Number);
+  let y=pdfHeader(doc,'FICHE INDIVIDUELLE DE POINTAGE',['Mois : '+['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][m0-1]+' '+y0],['Ouvrier : '+o.nom,oLabel(o)+' · '+grp(tauxO(o))+' FCFA/jour']);
+  const rows=ficheIndRows(fpO,fpM);let hn=0,hs=0;const body=rows.map(r=>{hn+=r.hn;hs+=r.hs;const dd=dparse(r.d);return [['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][(dd.getDay()+6)%7]+' '+dfr(r.d),r.ch,r.ta,r.td,r.v===''?'':r.v==='A'?'Absent':qf(r.hn),r.hs?qf(r.hs):'']});
+  body.push([{content:'TOTAL',colSpan:4,styles:{fontStyle:'bold',halign:'right'}},{content:qf(hn),styles:{fontStyle:'bold'}},{content:qf(hs),styles:{fontStyle:'bold'}}]);
+  doc.autoTable({startY:y,head:[['Jour','Chantier','Arrivée','Départ','H. normales','H. sup']],body,theme:'grid',styles:{fontSize:8.6,cellPadding:1.4},headStyles:{fillColor:[22,62,127]},columnStyles:{4:{halign:'right'},5:{halign:'right'}},margin:{left:16,right:16,top:44,bottom:24}});
+  y=doc.lastAutoTable.finalY+10;doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Signature de l\'ouvrier',30,y);doc.text('Le chef de chantier',doc.internal.pageSize.getWidth()-70,y);
+  pdfFooter(doc);await save('Fiche-pointage-'+slug(o.nom)+'-'+fpM+'.pdf',doc.output('blob'));return}
+ const c=S.chantiers[fpC];if(!c){toast('Choisissez un chantier');return}
+ const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});const ros=ptRoster(fpC,fpW),pd=ptDoc(fpC,fpW);const vierge=fpType==='vierge';
+ let y=pdfHeader(doc,vierge?'FICHE DE POINTAGE':'FICHE DE POINTAGE HEBDOMADAIRE',['Chantier : '+c.nom,'Semaine du '+dfr(fpW)+' au '+dfr(addDays(fpW,5)),'Journée de '+HJ()+' h']);
+ const head1=[{content:'N°',rowSpan:2},{content:'Nom et prénom',rowSpan:2},{content:'Métier',rowSpan:2},...JO.map(i=>({content:JOURS[i]+' '+dparse(addDays(fpW,i)).getDate(),colSpan:vierge?3:2,styles:{halign:'center'}})),...(vierge?[]:[{content:'H. norm.',rowSpan:2},{content:'H. sup',rowSpan:2}]),{content:'Émargement',rowSpan:2}];
+ const head2=JO.flatMap(()=>vierge?['Arr.','Dép.','Visa']:['Arr.-Dép.','Heures']);
+ const ids=ros.slice();const body=ids.map((oid,k)=>{const o=S.ouvriers[oid],r=pd?.rows?.[oid],wc=weekCalc(pd,oid);
+  return [k+1,o.nom,o.metier||'',...JO.flatMap(i=>vierge?['','','']:[r?.ta?.[i]?(r.ta[i]+'-'+(r.td?.[i]||'')):'',(r?.d?.[i]==='A'?'A':hl(r?.d?.[i]??''))]),...(vierge?[]:[qf(wc.hn),wc.hs?qf(wc.hs):'']),'']});
+ if(vierge)for(let k=0;k<4;k++)body.push([ids.length+k+1,'','',...JO.flatMap(()=>['','','']),'']);
+ doc.autoTable({startY:y,head:[head1,head2],body,theme:'grid',styles:{fontSize:vierge?7.4:7.8,cellPadding:1.2,minCellHeight:vierge?9:8,valign:'middle',halign:'center',lineColor:[200,205,210]},headStyles:{fillColor:[22,62,127],textColor:255,fontSize:7.4},columnStyles:{0:{cellWidth:7},1:{halign:'left',cellWidth:38},2:{halign:'left',cellWidth:22}},margin:{left:8,right:8,top:44,bottom:24}});
+ y=doc.lastAutoTable.finalY+8;doc.setFontSize(9.5);doc.setFont('helvetica','bold');doc.text('Le chef de chantier',30,y);doc.text('Le conducteur de travaux',doc.internal.pageSize.getWidth()-80,y);
+ pdfFooter(doc);await save((vierge?'Fiche-pointage-vierge-':'Fiche-pointage-')+slug(c.nom)+'-'+fpW+'.pdf',doc.output('blob'));
+}
+
+/* ---------- événements ---------- */
+function yClick(a,b){
+ const row=b.closest('[data-id]'),id=row?.dataset.id;
+ switch(a){
+  case 'yctab':cTab=b.dataset.t;cEdit=null;cNewType=null;render();return true;
+  case 'ycnew':cTab='journal';cEdit=null;cNewType=b.dataset.v;render();scrollTo(0,0);setTimeout(()=>$('#fcaisse [name=montant]')?.focus(),50);return true;
+  case 'yccancel':cEdit=null;cNewType=null;render();return true;
+  case 'ycedit':cEdit=id;cNewType=null;render();scrollTo(0,0);return true;
+  case 'ycdel':if(!confirmTap(b,'ycdel'+id,'Confirmer'))return true;del('caisse/'+id);render();toast('Opération supprimée');return true;
+  case 'ycbon':bonPDF(S.caisse[id]);return true;
+  case 'ycfreset':cF={du:'',au:'',type:'',cat:'',ch:'',q:''};render();return true;
+  case 'ycpdf':brouillardPDF();return true;
+  case 'yccsv':caisseCSV();return true;
+  case 'ycetatpdf':etatCaissePDF();return true;
+  case 'ycbreset':cBill={};render();return true;
+  case 'ycarr':{let tot=0;const bill={},billP={};for(const v of BILLETS){bill[v]=N(cBill['b'+v]);tot+=bill[v]*v}for(const v of PIECES){billP[v]=N(cBill['p'+v]);tot+=billP[v]*v}
+   const theo=cSoldeAt(today());const a={id:uid(),kind:'arr',date:today(),t:Date.now(),theo,compte:tot,ecart:tot-theo,bill,billP,note:$('#cbnote')?.value||'',by:histUser()};
+   put('caisse/'+a.id,a);cBill={};render();toast('Arrêté de caisse enregistré');arretePDF(a);return true}
+  case 'ycarrpdf':arretePDF(S.caisse[id]);return true;
+  case 'yetab':eTab=b.dataset.t;render();return true;
+  case 'yeseed':epiSeed();return true;
+  case 'yeidel':if(!confirmTap(b,'yeidel'+id,'Confirmer'))return true;put('epi/'+id,{...S.epi[id],supprime:true});render();return true;
+  case 'yeret':case 'yerebut':{const m=S.epimv[id];const n={id:uid(),t:Date.now(),date:today(),type:a==='yeret'?'retour':'perdu',item:m.item,qte:m.qte,ouvrier:m.ouvrier,chantier:m.chantier,taille:m.taille};
+   put('epimv/'+n.id,n);render();toast(a==='yeret'?'Retour enregistré : remis en stock':'Perte enregistrée');return true}
+  case 'yemvdel':if(!confirmTap(b,'yemvdel'+id,'Confirmer'))return true;del('epimv/'+id);render();return true;
+  case 'yedoto':eDotO=b.closest('[data-o]').dataset.o;eTab='dotations';render();scrollTo(0,0);return true;
+  case 'yefichepdf':ficheEpiPDF(eFicheO);return true;
+  case 'yeemargpdf':emargEpiPDF();return true;
+  case 'yeinvpdf':inventairePDF();return true;
+  case 'yptab':pTab=b.dataset.t;render();return true;
+  case 'yqrec':pTab='recrut';if(location.hash==='#pointage')render();else location.hash='pointage';return true;
+  case 'yrecpdf':recrutPDF(b.closest('[data-o]').dataset.o);return true;
+  case 'yfptype':fpType=b.dataset.v;render();return true;
+  case 'yfppdf':fichePtPDF();return true;
+ }return false;
+}
+function yInput(el){
+ if(view==='caisse'){
+  if(el.dataset.cf2){cF[el.dataset.cf2]=el.value;if(el.dataset.cf2==='q'){clearTimeout(yInput.t);yInput.t=setTimeout(()=>{const p=el.selectionStart;render();const n=$('#app [data-cf2=q]');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},350)}else render();return true}
+  if(el.dataset.bill){cBill[el.dataset.bill]=el.value;
+   let tot=0;document.querySelectorAll('#app [data-bill]').forEach(i=>{const d=+i.dataset.bill.slice(1),n=N(i.value);tot+=n*d;i.nextElementSibling.textContent=grp(n*d)});
+   const ec=tot-cSoldeAt(today());const t=$('#cbtot'),e=$('#cbec');if(t)t.textContent=F(tot);if(e){e.textContent=(ec>0?'+':'')+F(ec);e.style.color=Math.abs(ec)<1?'var(--grn2)':'var(--ko)'}return true}
+  if(el.dataset.cc){if(el.tagName==='TEXTAREA'||el.type==='date'||el.dataset.cc==='ouv'||el.dataset.cc==='seuil'){clearTimeout(yInput.c);yInput.c=setTimeout(()=>cSaveCfg(el.dataset.cc,el.value),500)}return true}
+ }
+ if(view==='epi'){
+  if(el.dataset.ei){const id=el.closest('[data-id]').dataset.id;const x={...S.epi[id]};const k=el.dataset.ei;x[k]=(k==='nom'||k==='cat')?el.value:el.value===''?'':N(el.value);put('epi/'+id,x);return true}
+  if(el.id==='efo'){eFicheO=el.value;render();return true}
+ }
+ if(view==='pointage'){
+  if(el.id==='fpc'){fpC=el.value;render();return true}
+  if(el.id==='fpw'){if(el.value){fpW=monday(el.value);render()}return true}
+  if(el.id==='fpo'){fpO=el.value;render();return true}
+  if(el.id==='fpm'){if(el.value){fpM=el.value;render()}return true}
+ }
+ return false;
+}
+function ySubmit(form){
+ const f=new FormData(form);
+ if(form.id==='fcaisse'){const o0=cEdit?S.caisse[cEdit]:null;const t=o0?o0.type:cNewType;const m=N(f.get('montant'));if(!(m>0)){toast('Indiquez un montant');return true}
+  const o={...(o0||{id:uid(),kind:'op',type:t,num:cNextNum(t),t:Date.now(),by:histUser()}),date:f.get('date')||today(),montant:m,cat:f.get('cat'),libelle:String(f.get('libelle')||'').trim(),tiers:String(f.get('tiers')||'').trim(),chantier:f.get('chantier')||'',mode:f.get('mode'),ref:String(f.get('ref')||'').trim()};
+  if(t==='S'&&!o0&&m>cSoldeAt()){toast('Attention : la sortie dépasse le solde de caisse ('+F(cSoldeAt())+')')}
+  put('caisse/'+o.id,o);const pr=f.get('bon');cEdit=null;cNewType=null;render();toast((t==='E'?'Entrée ':'Sortie ')+o.num+' enregistrée');if(pr)bonPDF(o);return true}
+ if(form.id==='fepiitem'){const nom=String(f.get('nom')||'').trim();if(!nom)return true;const id=uid();put('epi/'+id,{id,nom,cat:String(f.get('cat')||'').trim(),stock0:N(f.get('stock0')),seuil:N(f.get('seuil')),duree:N(f.get('duree')),prix:f.get('prix')?N(f.get('prix')):'',t:Date.now()});render();toast('Article ajouté');return true}
+ if(form.id==='fepient'){const q=N(f.get('qte'));if(!(q>0)){toast('Indiquez une quantité');return true}const it=S.epi[f.get('item')];const pu=f.get('prix')?N(f.get('prix')):N(it?.prix);
+  const m={id:uid(),t:Date.now(),date:f.get('date')||today(),type:'entree',item:f.get('item'),qte:q,four:String(f.get('four')||'').trim(),pu};put('epimv/'+m.id,m);
+  if(f.get('prix')&&it)put('epi/'+it.id,{...it,prix:pu});
+  if(f.get('caisse')&&pu*q>0){const o={id:uid(),kind:'op',type:'S',num:cNextNum('S'),t:Date.now(),by:histUser(),date:m.date,montant:pu*q,cat:'Achat EPI',libelle:'Achat '+q+' × '+(it?.nom||'EPI'),tiers:m.four,chantier:'',mode:'Espèces',ref:''};put('caisse/'+o.id,o)}
+  render();toast('Stock mis à jour');return true}
+ if(form.id==='fepidot'){const oid=f.get('ouvrier');if(!oid){toast('Choisissez un ouvrier');return true}const its=f.getAll('it');if(!its.length){toast('Cochez au moins un équipement');return true}
+  for(const iid of its){const m={id:uid(),t:Date.now(),date:f.get('date')||today(),type:'dotation',item:iid,qte:N(f.get('q_'+iid))||1,taille:String(f.get('t_'+iid)||'').trim(),ouvrier:oid,chantier:f.get('chantier')||''};put('epimv/'+m.id,m)}
+  eDotO='';render();toast('Dotation enregistrée pour '+(S.ouvriers[oid]?.nom||''));if(f.get('fiche'))ficheEpiPDF(oid);return true}
+ if(form.id==='frecrut'){const nom=String(f.get('nom')||'').trim();if(!nom)return true;const ex=String(f.get('exp')||'').trim(),g=f.get('grade')||gFromExp(ex)||'g3',tx=String(f.get('taux')||'').trim(),me=f.get('metier');
+  const o={id:uid(),nom,metier:me,exp:ex===''?'':N(ex),grade:g,taux:tx===''?gridRate(me,g):N(tx),tauxManuel:tx!==''&&N(tx)!==gridRate(me,g),tel:String(f.get('tel')||'').trim(),actif:true,
+   naiss:f.get('naiss')||'',cni:String(f.get('cni')||'').trim(),adresse:String(f.get('adresse')||'').trim(),urgence:String(f.get('urgence')||'').trim(),contrat:f.get('contrat'),embauche:f.get('embauche')||today(),chantierInit:f.get('chantier')||''};
+  put('ouvriers/'+o.id,o);const ch=o.chantierInit&&S.chantiers[o.chantierInit];
+  if(ch){if(canWrite('chantiers/'+ch.id))put('chantiers/'+ch.id,{...ch,equipe:[...new Set([...(ch.equipe||[]),o.id])]});else if(canWrite('pointages/x')){const w=monday(o.embauche>today()?o.embauche:today());const doc=ptEnsure(ch.id,w,o.id);put('pointages/'+ptId(ch.id,w),doc)}}
+  render();toast(nom+' recruté'+(ch?' et affecté à '+ch.nom:''));if(f.get('fiche'))recrutPDF(o.id);return true}
+ return false;
+}
+ICO.cash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>';
+ICO.helmet='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M10 10V6h4v4"/></svg>';
+ICO.user='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M19 4v4M17 6h4"/></svg>';
+
 /* ---------- vue devis ---------- */
 const STATUTS={brouillon:'Brouillon',envoye:'Envoyé',accepte:'Accepté',refuse:'Refusé'};
 function nextNum(){const y=new Date().getFullYear();let m=0;for(const d of Object.values(S.devis)){const r=/^DEV-(\d{4})-(\d+)$/.exec(d.num||'');if(r&&+r[1]===y)m=Math.max(m,+r[2])}return 'DEV-'+y+'-'+String(m+1).padStart(3,'0')}
@@ -1407,7 +1870,7 @@ function workday(s,dir){let d=s;while(dparse(d).getDay()===0)d=addDays(d,dir||-1
 const tmin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
 function hoursFromTimes(a,b){const x=tmin(a),y=tmin(b);if(x==null||y==null||y<=x)return null;let h=(y-x)/60;if(h>5)h-=N(S.entreprise.pause);return Math.max(0,Math.round(h*4)/4)}
 function ptSave(doc){put('pointages/'+ptId(doc.chantier,doc.semaine),doc)}
-function vPointage(){
+function vPtHeures(){
  const chs=Object.values(S.chantiers).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
  if(!chs.length)return `<h2>Pointage de chantier</h2><div class="empty" style="margin-top:16px"><h3>Créez d'abord un chantier et vos ouvriers</h3><p class="muted">Le pointage se fait chaque jour, par chantier, sur ${HJ()} h de travail du lundi au samedi.</p><a href="#equipe"><button class="pri">Ouvrir Ouvriers et chantiers</button></a></div>`;
  if(!ptChantier||!S.chantiers[ptChantier])ptChantier=(chs.find(c=>c.statut!=='termine')||chs[0]).id;
@@ -2058,6 +2521,7 @@ const app=$('#app');
 app.addEventListener('input',e=>{
  const el=e.target;
  if(xInput(el))return;
+ if(yInput(el))return;
  if(view==='devis'){const d=S.devis[curDevis];if(!d)return;
   if(el.dataset.d){const k=el.dataset.d;if(k.startsWith('client.'))d.client[k.slice(7)]=el.value;else d[k]=el.value;
    refreshTotals(d);saveDevis(d);
@@ -2111,6 +2575,7 @@ app.addEventListener('change',e=>{
 app.addEventListener('submit',e=>{
  if(e.target.id==='flogin'){e.preventDefault();loginSubmit(new FormData(e.target));return}
  if(e.target.id==='fuser'){e.preventDefault();userCreate(new FormData(e.target));return}
+ if(['fcaisse','fepiitem','fepient','fepidot','frecrut'].includes(e.target.id)){e.preventDefault();ySubmit(e.target);return}
  e.preventDefault();const f=new FormData(e.target);
  if(e.target.id==='fo'){const ex=f.get('exp').trim(),g=f.get('grade')||gFromExp(ex)||'g3',tx=f.get('taux').trim();const o={id:uid(),nom:f.get('nom').trim(),metier:f.get('metier'),exp:ex===''?'':N(ex),grade:g,taux:tx===''?gridRate(f.get('metier'),g):N(tx),tauxManuel:tx!==''&&N(tx)!==gridRate(f.get('metier'),g),tel:f.get('tel').trim(),actif:true};if(!o.nom)return;put('ouvriers/'+o.id,o);render();toast(o.nom+' ajouté')}
  if(e.target.id==='fc'){const c={id:uid(),nom:f.get('nom').trim(),client:f.get('client').trim(),lieu:f.get('lieu').trim(),debut:f.get('debut'),statut:'encours',devisId:'',equipe:[]};if(!c.nom)return;put('chantiers/'+c.id,c);render();toast('Chantier ajouté')}
@@ -2123,6 +2588,7 @@ app.addEventListener('click',e=>{
  if(a==='ptab'){paramTab=b.dataset.t;render();return}
  if(a.startsWith('sy')){syClick(a,b);return}
  if(a[0]==='x'&&xClick(a,b))return;
+ if(a[0]==='y'&&yClick(a,b))return;
  switch(a){
   case 'new':newDevis();break;
   case 'open':curDevis=b.dataset.id;render();scrollTo(0,0);break;
@@ -2165,7 +2631,7 @@ app.addEventListener('click',e=>{
   case 'catauto':{const id=b.closest('tr').dataset.k;const items=clone(cat());const it=items.find(x=>x.id===id);if(it){it.auto=it.auto===false?true:false}saveCat(items);render();break}
   case 'catdel':{const id=b.closest('tr').dataset.k;saveCat(clone(cat()).filter(x=>x.id!==id));render();break}
   case 'catreset':if(!confirmTap(b,'catreset','Confirmer ?'))return;del('config/catalogue');render();break;
-  case 'bak':save('sauvegarde-btp-gest-'+today()+'.json',JSON.stringify({version:1,entreprise:S.entreprise,logo:S.logo,catalogue:S.catalogue,marche:S.marche,grades:S.grades,devis:S.devis,ouvriers:S.ouvriers,chantiers:S.chantiers,pointages:S.pointages,factures:S.factures,offres:S.offres},null,1));break;
+  case 'bak':save('sauvegarde-btp-gest-'+today()+'.json',JSON.stringify({version:1,entreprise:S.entreprise,logo:S.logo,catalogue:S.catalogue,marche:S.marche,grades:S.grades,devis:S.devis,ouvriers:S.ouvriers,chantiers:S.chantiers,pointages:S.pointages,factures:S.factures,offres:S.offres,caisse:S.caisse,epi:S.epi,epimv:S.epimv,caisseCfg:S.caisseCfg},null,1));break;
  }
 });
 $('#dlg').addEventListener('change',e=>{const el=e.target;
@@ -2195,7 +2661,8 @@ function loadLogo(file){
 function restore(file){
  file.text().then(t=>{const o=JSON.parse(t);if(!o||o.version!==1)throw 0;
   if(o.entreprise)put('config/entreprise',o.entreprise);if(o.logo)put('config/logo',{data:o.logo});if(o.catalogue)put('config/catalogue',{items:o.catalogue});if(o.marche)put('config/marche',o.marche);if(o.grades)put('config/grades',{grille:o.grades});
-  for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres'])for(const [id,v] of Object.entries(o[c]||{}))put(c+'/'+id,v);
+  if(o.caisseCfg)put('config/caisse',o.caisseCfg);
+  for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres','caisse','epi','epimv'])for(const [id,v] of Object.entries(o[c]||{}))put(c+'/'+id,v);
   render();toast('Sauvegarde restaurée')}).catch(()=>toast('Fichier de sauvegarde invalide'));
 }
 
