@@ -152,7 +152,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .ck input{width:auto;min-height:0}
 .logo{max-height:70px;max-width:180px;background:#fff;border-radius:6px;padding:4px}
 @media(max-width:980px){.ed{grid-template-columns:1fr}.tot{position:static}}
-@media(max-width:820px){.dv{grid-template-columns:1fr}.dv.open .dlist-w{display:none}.dv:not(.open) .ed-w{display:none}
+@media(max-width:1400px){.dv{grid-template-columns:1fr}.dv.open .dlist-w{display:none}.dv:not(.open) .ed-w{display:none}}
+@media(max-width:820px){
 }
 @container (max-width:760px){
  .lg{grid-template-columns:repeat(6,minmax(0,1fr)) 40px;row-gap:4px;padding-block:10px}
@@ -161,8 +162,24 @@ th{font-size:13px;color:var(--mute);font-weight:600}
  .lg>div:not(.des){grid-column:span 2}
  .lg .x{grid-column:7;grid-row:1}
  .lg .des{grid-column:1/7}}
-@media(min-width:821px){.back{display:none}}
+@media(min-width:1401px){.back{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.dhead{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:6px;box-shadow:0 6px 18px rgba(22,62,127,.18)}
+.dh-id{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dh-id h2{margin:0;font-size:26px;white-space:nowrap;color:#fff}
+.dhead .pill{background:#fff;color:var(--acc);font-weight:700}
+.dh-k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#c9d6ea;font-weight:700}
+.dh-sub{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin:6px 0 12px;color:#dfe6f2}.dh-sub b{color:#fff}
+.dh-ttc{margin-left:auto;font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:20px;color:#fff;white-space:nowrap}
+.dh-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+.dh-act button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff}
+.dh-act button.pri{background:var(--grn);border-color:var(--grn);color:#fff}
+.dh-act button.danger{color:#ffc9c2}
+.sect{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:17px;color:var(--acc)}
+.sect span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grn);color:#fff;font-size:13px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.g3{grid-template-columns:1fr}.dh-ttc{margin-left:0;width:100%}.dh-act .sp{display:none}}
+@media(max-width:820px){nav{flex-wrap:wrap;overflow:visible;gap:0}nav a{padding:9px 10px;font-size:14px;border-bottom-width:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .ucard{border:1px solid var(--line,#dde3ea);border-radius:10px;padding:12px;margin-bottom:12px;background:#fff}
 .ucard.off{opacity:.6}
@@ -780,7 +797,7 @@ const sortedDevis=()=>Object.values(S.devis).sort((a,b)=>(b.updated||0)-(a.updat
 function vDevis(){
  const list=sortedDevis();
  if(curDevis&&!S.devis[curDevis])curDevis=null;
- if(!curDevis&&list.length&&innerWidth>820)curDevis=list[0].id;
+ if(!curDevis&&list.length&&innerWidth>1400)curDevis=list[0].id;
  const d=curDevis&&S.devis[curDevis];
  const items=list.map(x=>{const t=calc(x);return `<button class="ditem" data-a="open" data-id="${esc(x.id)}" ${x.id===curDevis?'aria-current="true"':''}>
   <b>${esc(x.client?.nom||'Client sans nom')}</b><span class="small muted">${esc(x.objet||'Sans objet')}</span>
@@ -816,11 +833,15 @@ function vEditor(d){
   <div class="lotf"><button class="sm" data-a="al">+ Ligne vide</button><button class="sm" data-a="cat">+ Depuis la bibliothèque</button></div>
  </div>`).join('');
  const pm=t.ds?Math.round(t.marge/t.net*100):0;
- return `<div class="row" style="margin-bottom:14px"><button class="back sm" data-a="back">← Liste</button>
-  <h2 class="sp">${esc(d.num)}</h2>
-  <button class="pri" data-a="pdf2">Devis + déboursé sec</button><button data-a="pdf">Devis client (PDF)</button><button data-a="dspdf" title="Document interne confidentiel">Déboursé sec interne (PDF)</button><button data-a="dup">Dupliquer</button><button class="danger" data-a="ddel">Supprimer</button></div>
+ return `<button class="back sm" data-a="back" style="margin-bottom:10px">← Tous les devis</button>
+ <div class="dhead">
+  <div class="dh-id"><span class="dh-k">Devis</span><h2>${esc(d.num)}</h2><span class="pill p-${esc(d.statut)}">${esc(STATUTS[d.statut]||'')}</span></div>
+  <div class="dh-sub"><b>${esc(d.client.nom||'Client à renseigner')}</b>${d.objet?' · '+esc(d.objet):''}<span class="dh-ttc" data-o="httc">${F(t.ttc)} TTC</span></div>
+  <div class="dh-act"><button class="pri" data-a="pdf">⬇ Devis client (PDF)</button><button data-a="dspdf" title="Document interne confidentiel">Déboursé sec interne</button><button data-a="pdf2">Les deux</button><span class="sp"></span><button class="ghost" data-a="dup">Dupliquer</button><button class="ghost danger" data-a="ddel">Supprimer</button></div>
+ </div>
  <div class="ed"><div>
-  <div class="card grid g2">
+  <h3 class="sect"><span>1</span>Client et chantier</h3>
+  <div class="card grid g3">
    <label>Client<input data-d="client.nom" value="${esc(d.client.nom)}" placeholder="Nom du client"></label>
    <label>Téléphone<input data-d="client.tel" value="${esc(d.client.tel)}" inputmode="tel"></label>
    <label>Adresse du client<input data-d="client.adresse" value="${esc(d.client.adresse)}"></label>
@@ -831,6 +852,7 @@ function vEditor(d){
    <label>Validité (jours)<input data-d="validite" inputmode="numeric" value="${esc(d.validite)}"></label>
    <label>Statut<select data-d="statut">${Object.entries(STATUTS).map(([k,v])=>`<option value="${k}" ${k===d.statut?'selected':''}>${v}</option>`).join('')}</select></label>
   </div>
+  <h3 class="sect"><span>2</span>Ouvrages par lot</h3>
   ${lots}
   ${d.lots.length?'':`<div class="empty" style="margin-top:14px"><h3>Remplissez le devis</h3><p class="muted">Importez les plans pour un métré automatique, ou ajoutez des ouvrages : chacun se range tout seul dans son lot, numéroté dans l'ordre du chantier.</p></div>`}
   ${(()=>{const n=stale(d);return n?`<div class="card row" style="margin-top:14px;border:2px solid var(--acc)"><span class="sp">${n} ligne${n>1?'s ont':' a'} un nouveau prix du marché (bordereau du ${dfr(marcheDate())}).</span><button class="pri sm" data-a="reprice">Actualiser les prix</button></div>`:''})()}
@@ -839,7 +861,8 @@ function vEditor(d){
   ${d.metre?`<details class="card" style="margin-top:14px"><summary><b>Métré issu des plans</b> <span class="small muted">du ${dfr(d.metre.date)} · ${esc((d.metre.niveaux||[]).join(', '))}</span></summary>
    <p class="small" style="margin-bottom:4px"><b>Planches lues</b></p><ul class="small">${(d.metre.feuilles||[]).map(f=>`<li>${esc(f.nom)} : ${esc(String(f.type).replace('_',' '))}${f.niveau?' · '+esc(f.niveau):''}${f.remarques?' · '+esc(f.remarques):''}</li>`).join('')}</ul>
    <p class="small" style="margin-bottom:4px"><b>Hypothèses</b></p><ul class="small">${(d.metre.hypotheses||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></details>`:''}
-  <label style="margin-top:18px">Conditions et remarques imprimées sur le devis<textarea data-d="notes">${esc(d.notes)}</textarea></label>
+  <h3 class="sect"><span>3</span>Conditions imprimées sur le devis</h3>
+  <textarea data-d="notes" aria-label="Conditions et remarques imprimées sur le devis">${esc(d.notes)}</textarea>
  </div>
  <aside class="tot">
   <div class="r"><span>Total HT</span><span class="num" data-o="ht">${F(t.ht)}</span></div>
@@ -864,7 +887,7 @@ function refreshTotals(d){
  const t=calc(d),app=$('#app'),o=k=>app.querySelector(`[data-o="${k}"]`),set=(k,v)=>{const e=o(k);if(e)e.textContent=v};
  d.lots.forEach((lot,li)=>{const L=app.querySelector(`.lot[data-lot="${li}"]`);if(!L)return;L.querySelector('[data-o=lst]').textContent=grp(t.lots[li]);
   lot.lignes.forEach((l,ii)=>{const r=L.querySelector(`.lg[data-li="${ii}"]`);if(!r)return;{const pi=r.querySelector('[data-f=puf]');if(pi&&pi!==document.activeElement&&!hasPuf(l))pi.value=pu(l,d)}r.querySelector('[data-o=lt]').textContent=grp(N(l.q)*pu(l,d))})});
- set('ht',F(t.ht));set('rem','−'+F(t.rem));set('net',F(t.net));set('tva',F(t.tva));set('ttc',F(t.ttc));set('ac',F(t.ac));set('ds',F(t.ds));set('mo',F(t.mo));
+ set('ht',F(t.ht));set('rem','−'+F(t.rem));set('net',F(t.net));set('tva',F(t.tva));set('ttc',F(t.ttc));set('httc',F(t.ttc)+' TTC');set('ac',F(t.ac));set('ds',F(t.ds));set('mo',F(t.mo));
  const li=app.querySelector(`.ditem[data-id="${CSS.escape(d.id)}"] .num`);if(li)li.textContent=F(t.ttc);
  const pm=t.net?Math.round(t.marge/t.net*100):0;set('mg',F(t.marge)+' ('+pm+' %)');const b=o('mgb');if(b)b.style.width=Math.max(0,Math.min(100,pm))+'%';
 }
@@ -1382,20 +1405,23 @@ async function save(filename,data){
 }
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 function pdfHeader(doc,title,sub){
- const e=S.entreprise;let x=14,y=14;
- if(logo()){try{const p=doc.getImageProperties(logo());const h=22,w=Math.min(50,p.width/p.height*h);doc.addImage(logo(),x,y,w,h);x+=w+5}catch(err){}}
- doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(26,29,33);doc.text(e.nom||'ECORSE AFRIC',x,y+5);
- doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(80,88,96);
- const info=[e.adresse,[e.tel&&'Tél. '+e.tel,e.email].filter(Boolean).join(' · '),[e.ninea&&'NINEA '+e.ninea,e.rccm&&'RCCM '+e.rccm].filter(Boolean).join(' · ')].filter(Boolean);
- info.forEach((t,i)=>doc.text(t,x,y+11+i*4.5));
- const W=doc.internal.pageSize.getWidth();
- doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(22,62,127);doc.text(title,W-14,y+6,{align:'right'});
- doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(26,29,33);sub.forEach((t,i)=>doc.text(t,W-14,y+12+i*4.5,{align:'right'}));
- doc.setDrawColor(114,183,59);doc.setLineWidth(.8);doc.line(14,y+28,W-14,y+28);
- return y+34;
+ const e=S.entreprise,W=doc.internal.pageSize.getWidth(),BH=40;
+ doc.setFillColor(22,62,127);doc.rect(0,0,W,BH,'F');doc.setFillColor(114,183,59);doc.rect(0,BH,W,1.6,'F');
+ let x=14;
+ if(logo()){try{const p=doc.getImageProperties(logo());const h=26,w=Math.min(46,p.width/p.height*h);doc.setFillColor(255,255,255);doc.roundedRect(x-2,7,w+4,h+4,2,2,'F');doc.addImage(logo(),x,9,w,h);x+=w+8}catch(err){}}
+ doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(255,255,255);doc.text(e.nom||'ECORSE AFRIC',x,15);
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(214,226,243);
+ const info=[e.adresse,[e.tel&&'Tél. '+e.tel,e.email].filter(Boolean).join('  ·  '),[e.ninea&&'NINEA '+e.ninea,e.rccm&&'RCCM '+e.rccm].filter(Boolean).join('  ·  ')].filter(Boolean);
+ info.forEach((t,i)=>doc.text(t,x,21+i*4.4));
+ doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(255,255,255);doc.text(title,W-14,17,{align:'right'});
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(214,226,243);sub.forEach((t,i)=>doc.text(t,W-14,24+i*4.6,{align:'right'}));
+ doc.setTextColor(26,29,33);
+ return BH+9;
 }
-function pdfFooter(doc){const n=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
- for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text((S.entreprise.nom?S.entreprise.nom+'  ·  ':'')+'Page '+i+' / '+n,W/2,H-8,{align:'center'})}}
+function pdfFooter(doc){const n=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),e=S.entreprise;
+ const leg=[e.nom||'ECORSE AFRIC',e.adresse,e.tel&&'Tél. '+e.tel,e.ninea&&'NINEA '+e.ninea,e.rccm&&'RCCM '+e.rccm].filter(Boolean).join('  ·  ');
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(114,183,59);doc.setLineWidth(.5);doc.line(14,H-13,W-14,H-13);
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(110,118,126);doc.text(doc.splitTextToSize(leg,W-60)[0],14,H-8.5);doc.text('Page '+i+' / '+n,W-14,H-8.5,{align:'right'})}}
 function dsData(d){
  const C=Object.fromEntries(cat().map(c=>[c.id,c])),M=marche();
  const lots=[],need={};let F_=0,MO_=0,V=0,adj=0;
@@ -1463,39 +1489,55 @@ async function dsPDF(d){
 }
 async function devisPDF(d){
  if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger. Vérifiez la connexion.');return}
- const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const t=calc(d);const W=doc.internal.pageSize.getWidth();
- let y=pdfHeader(doc,'DEVIS',['N° '+d.num,'Date : '+dfr(d.date),'Valable '+N(d.validite)+' jours']);
- doc.setFillColor(242,244,246);doc.roundedRect(W/2,y,W/2-14,26,2,2,'F');
- doc.setFontSize(8);doc.setTextColor(93,102,112);doc.text('CLIENT',W/2+4,y+5);
- doc.setFontSize(11);doc.setTextColor(26,29,33);doc.setFont('helvetica','bold');doc.text(d.client.nom||'',W/2+4,y+11);
- doc.setFont('helvetica','normal');doc.setFontSize(9);[d.client.adresse,d.client.tel&&'Tél. '+d.client.tel].filter(Boolean).forEach((s,i)=>doc.text(s,W/2+4,y+16+i*4.5));
- doc.setFontSize(8);doc.setTextColor(93,102,112);doc.text('OBJET',14,y+5);doc.setFontSize(10);doc.setTextColor(26,29,33);
- doc.text(doc.splitTextToSize(d.objet||'',W/2-22),14,y+11);if(d.lieu){doc.setFontSize(9);doc.text('Lieu : '+d.lieu,14,y+22)}
- y+=32;
- const body=[];
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const t=calc(d);const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ const NAV=[22,62,127],GRN=[78,138,36],LGT=[238,246,231],INK=[26,29,33],MUT=[93,102,112];
+ let y=pdfHeader(doc,'DEVIS',['N° '+d.num,'Date : '+dfr(d.date),'Validité : '+N(d.validite)+' jours']);
+ // blocs client / chantier
+ const bw=(W-28-6)/2,bh=27;
+ const box=(bx,ttl,lines)=>{doc.setDrawColor(221,225,229);doc.setLineWidth(.3);doc.roundedRect(bx,y,bw,bh,2,2,'S');
+  doc.setFillColor(...NAV);doc.roundedRect(bx,y,bw,7,2,2,'F');doc.rect(bx,y+4,bw,3,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(255,255,255);doc.text(ttl,bx+4,y+5);
+  let yy=y+13;lines.forEach(([txt,b],k)=>{if(!txt)return;doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(b?11:9);doc.setTextColor(...INK);
+   const tl=doc.splitTextToSize(String(txt),bw-8).slice(0,2);doc.text(tl,bx+4,yy);yy+=tl.length*(b?5:4.4)})};
+ box(14,'CLIENT',[[d.client.nom||'—',1],[d.client.adresse],[d.client.tel&&'Tél. '+d.client.tel]]);
+ box(14+bw+6,'CHANTIER',[[d.objet||'—',1],[d.lieu&&'Lieu : '+d.lieu]]);
+ y+=bh+7;
+ const body=[];const lotsUsed=[];
  let ln=0;d.lots.forEach((lot,li0)=>{
-  if(!lot.lignes.some(l=>l.des||N(l.q)))return;const li=ln++;
-  body.push([{content:'LOT '+(li+1)+' : '+lotT(lot).toUpperCase(),colSpan:6,styles:{fontStyle:'bold',fillColor:[78,138,36],textColor:255}}]);
-  lot.lignes.forEach((l,ii)=>{if(!l.des&&!N(l.q))return;const p=pu(l,d);body.push([(li+1)+'.'+(ii+1),l.des,l.u,qf(N(l.q)),grp(p),grp(N(l.q)*p)])});
-  body.push([{content:'Sous-total lot '+(li+1)+' : '+lotT(lot),colSpan:5,styles:{halign:'right',fontStyle:'bold'}},{content:grp(t.lots[li0]),styles:{halign:'right',fontStyle:'bold'}}]);
+  if(!lot.lignes.some(l=>l.des||N(l.q)))return;const li=ln++;lotsUsed.push([li+1,lotT(lot),t.lots[li0]]);
+  body.push([{content:'LOT '+(li+1)+'  —  '+lotT(lot).toUpperCase(),colSpan:6,styles:{fontStyle:'bold',fillColor:GRN,textColor:255,fontSize:9.5}}]);
+  let k=0;lot.lignes.forEach(l=>{if(!l.des&&!N(l.q))return;k++;const p=pu(l,d);body.push([(li+1)+'.'+k,l.des,l.u,qf(N(l.q)),grp(p),grp(N(l.q)*p)])});
+  body.push([{content:'Sous-total lot '+(li+1),colSpan:5,styles:{halign:'right',fontStyle:'bold',fillColor:LGT}},{content:grp(t.lots[li0]),styles:{halign:'right',fontStyle:'bold',fillColor:LGT}}]);
  });
- doc.autoTable({startY:y,head:[['N°','Désignation','U','Qté','PU HT','Montant HT']],body,theme:'grid',
-  styles:{fontSize:9,cellPadding:2,lineColor:[221,225,229],textColor:[26,29,33]},headStyles:{fillColor:[22,62,127],textColor:255},
-  columnStyles:{0:{cellWidth:13},2:{cellWidth:12,halign:'center'},3:{cellWidth:18,halign:'right'},4:{cellWidth:26,halign:'right'},5:{cellWidth:30,halign:'right'}},margin:{left:14,right:14}});
- y=doc.lastAutoTable.finalY+6;
- const tr=[['Total HT',F(t.ht)]];if(t.rem)tr.push(['Remise '+qf(N(d.remise))+' %','-'+F(t.rem)],['Net HT',F(t.net)]);
- tr.push(['TVA '+qf(N(d.tva))+' %',F(t.tva)],['TOTAL TTC',F(t.ttc)]);if(t.ac)tr.push(['Acompte '+qf(N(d.acompte))+' %',F(t.ac)]);
- doc.autoTable({startY:y,body:tr,theme:'plain',margin:{left:W-14-90,right:14},styles:{fontSize:10,cellPadding:1.8},columnStyles:{0:{cellWidth:45},1:{halign:'right'}},
-  didParseCell:h=>{if(h.row.raw[0]==='TOTAL TTC'){h.cell.styles.fontStyle='bold';h.cell.styles.fillColor=[22,62,127];h.cell.styles.textColor=255;h.cell.styles.fontSize=11}}});
+ doc.autoTable({startY:y,head:[['N°','Désignation des ouvrages','Unité','Qté','PU HT','Montant HT']],body,theme:'grid',
+  styles:{fontSize:9,cellPadding:{top:2.2,bottom:2.2,left:2,right:2},lineColor:[225,229,233],lineWidth:.2,textColor:INK},
+  headStyles:{fillColor:NAV,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,250,252]},
+  columnStyles:{0:{cellWidth:13,textColor:MUT},2:{cellWidth:14,halign:'center'},3:{cellWidth:18,halign:'right'},4:{cellWidth:26,halign:'right'},5:{cellWidth:30,halign:'right',fontStyle:'bold'}},
+  margin:{left:14,right:14,top:22,bottom:20},
+  didDrawPage:h=>{if(h.pageNumber>1){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...NAV);doc.text('Devis N° '+d.num+(d.client.nom?'  ·  '+d.client.nom:''),14,13);doc.setDrawColor(114,183,59);doc.setLineWidth(.5);doc.line(14,16,W-14,16)}}});
  y=doc.lastAutoTable.finalY+8;
- const H=doc.internal.pageSize.getHeight();const ensure=n=>{if(y+n>H-18){doc.addPage();y=20}};
+ const ensure=n=>{if(y+n>H-22){doc.addPage();y=24}};
+ // récapitulatif par lot (gauche) + totaux (droite)
+ const tr=[['Total HT',F(t.ht)]];if(t.rem)tr.push(['Remise '+qf(N(d.remise))+' %','-'+F(t.rem)],['Net HT',F(t.net)]);
+ tr.push(['TVA '+qf(N(d.tva))+' %',F(t.tva)],['TOTAL TTC',F(t.ttc)]);if(t.ac)tr.push(['Acompte ('+qf(N(d.acompte))+' %)',F(t.ac)]);
+ ensure(Math.max(lotsUsed.length,tr.length)*7+14);const y0=y;let yL=y,yR=y;
+ if(lotsUsed.length>1){doc.autoTable({startY:y0,head:[['Récapitulatif par lot','Montant HT']],body:lotsUsed.map(([n,ti,v])=>['Lot '+n+' — '+ti,grp(v)]),theme:'striped',
+   margin:{left:14,right:W/2+2},styles:{fontSize:8.5,cellPadding:1.8,textColor:INK},headStyles:{fillColor:GRN,textColor:255},columnStyles:{1:{halign:'right',cellWidth:28}}});yL=doc.lastAutoTable.finalY}
+ doc.autoTable({startY:y0,body:tr,theme:'plain',margin:{left:W-14-96,right:14},styles:{fontSize:9.5,cellPadding:{top:2,bottom:2,left:3,right:3},textColor:INK},columnStyles:{0:{cellWidth:44},1:{halign:'right',fontStyle:'bold'}},
+  didParseCell:h=>{const k=h.row.raw[0];if(k==='TOTAL TTC'){h.cell.styles.fontStyle='bold';h.cell.styles.fillColor=NAV;h.cell.styles.textColor=255;h.cell.styles.fontSize=11}
+   else if(/^Acompte/.test(k)){h.cell.styles.fillColor=LGT;h.cell.styles.textColor=GRN;h.cell.styles.fontStyle='bold'}
+   else{h.cell.styles.fillColor=[246,248,250]}}});
+ yR=doc.lastAutoTable.finalY;
+ y=Math.max(yL,yR)+8;
  const lettre='Arrêté le présent devis à la somme de '+enLettres(t.ttc)+' francs CFA toutes taxes comprises ('+F(t.ttc)+').';
- doc.setFontSize(9.5);doc.setFont('helvetica','italic');const ll=doc.splitTextToSize(lettre,W-28);ensure(ll.length*5+4);doc.text(ll,14,y);y+=ll.length*5+4;
+ doc.setFontSize(9.5);doc.setFont('helvetica','italic');const ll=doc.splitTextToSize(lettre,W-36);ensure(ll.length*5+8);
+ doc.setFillColor(...LGT);doc.rect(14,y-1,W-28,ll.length*5+5,'F');doc.setFillColor(...GRN);doc.rect(14,y-1,1.4,ll.length*5+5,'F');doc.setTextColor(...INK);doc.text(ll,19,y+4);y+=ll.length*5+10;
  doc.setFont('helvetica','normal');
- if(d.notes){const nl=doc.splitTextToSize(d.notes,W-28);ensure(nl.length*4.5+8);doc.setFont('helvetica','bold');doc.text('Conditions',14,y);doc.setFont('helvetica','normal');doc.text(nl,14,y+5);y+=nl.length*4.5+10}
- ensure(36);doc.setFontSize(9.5);doc.setFont('helvetica','bold');doc.text("Pour l'entreprise",14,y);doc.text('Bon pour accord, le client',W/2+4,y);
- doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(93,102,112);doc.text('Date, signature et cachet',14,y+5);doc.text('Date, signature précédées de « Bon pour accord »',W/2+4,y+5);
- doc.setDrawColor(221,225,229);doc.setLineWidth(.3);doc.rect(14,y+8,W/2-22,24);doc.rect(W/2+4,y+8,W/2-18,24);
+ if(d.notes){const nl=doc.splitTextToSize(d.notes,W-28);ensure(nl.length*4.5+10);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...NAV);doc.text('Conditions et modalités',14,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);doc.text(nl,14,y+5.5);y+=nl.length*4.5+11}
+ ensure(40);doc.setFontSize(9.5);doc.setFont('helvetica','bold');doc.setTextColor(...NAV);doc.text("Pour l'entreprise",14,y);doc.text('Bon pour accord, le client',W/2+4,y);
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('Date, signature et cachet',14,y+5);doc.text('Date et signature précédées de la mention « Bon pour accord »',W/2+4,y+5);
+ doc.setDrawColor(200,206,212);doc.setLineWidth(.3);doc.roundedRect(14,y+8,W/2-22,26,2,2,'S');doc.roundedRect(W/2+4,y+8,W/2-18,26,2,2,'S');
  pdfFooter(doc);
  await save('Devis-'+slug(d.num)+'-'+slug(d.client.nom)+'.pdf',doc.output('blob'));
 }
