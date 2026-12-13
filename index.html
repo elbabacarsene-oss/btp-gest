@@ -44,7 +44,15 @@ header{border-bottom:4px solid var(--grn)}
 #st i{width:9px;height:9px;border-radius:50%;background:#9aa4ad;display:inline-block}
 #st.on i{background:#4cc47f}#st.loc i{background:#e6a83c}
 #who{margin-left:8px;color:#fff}#who a{color:#fff;font-weight:600}
-body.locked .menu,body.locked #sy,body.locked #who{display:none!important}
+body.locked .menu{display:none!important}
+#st>i,#st>span:not(#who),#sy{display:none!important}
+#who{display:flex;align-items:center;gap:10px;margin-left:0}
+#who .uchip{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);transition:background .2s}
+#who .uchip:hover{background:rgba(255,255,255,.18)}
+#who .uav{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#72B73B,#4E8A24);font-weight:700;font-size:13px;color:#fff}
+#who .unm{display:flex;flex-direction:column;line-height:1.15}#who .unm b{font-size:14px}#who .unm small{font-size:11px;color:#cfd8de;font-weight:400}
+#who .ubtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:none}
+#who .ubtn:hover{background:#fff;color:#163E7F}#who .ubtn.in{background:#72B73B;border-color:#72B73B;color:#fff!important}
 .login{max-width:440px;margin:30px auto;text-align:center}.login form{text-align:left;margin-top:6px}
 #sy{margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:600}#sy.err{background:#b7791f}#sy.ok{background:rgba(114,183,59,.35)}
 .sy-err{color:var(--ko)}.sy-ok{color:var(--ok)}
@@ -721,7 +729,10 @@ async function syUsers(){
 }
 function headerUser(){
  const el=$('#who');if(!el)return;
- if(needLogin()&&SY.sess?.me){el.hidden=false;el.innerHTML=`<a href="#compte">${esc(SY.sess.me.nom||SY.sess.me.username)}</a> · ${esc(ROLES[SY.sess.me.role]||'')}${SY.sess.me.perso?' (personnalisé)':''}`}else el.hidden=true;
+ const me=needLogin()?SY.sess?.me:null,nm=me?(me.nom||me.username):(needLogin()?'':'Administrateur'),ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+ el.hidden=false;
+ el.innerHTML=nm?`<a class="uchip" href="#compte" title="Mon compte"><span class="uav">${esc(ini||'?')}</span><span class="unm"><b>${esc(nm)}</b><small>${esc(me?(ROLES[me.role]||''):'Accès complet')}</small></span></a>${needLogin()?'<button class="ubtn" data-a="sylogout">Déconnecter</button>':''}`
+  :'<button class="ubtn in" data-a="hlogin">Se connecter</button>';
  document.querySelectorAll('nav a').forEach(a=>{a.hidden=!canView(a.getAttribute('href').slice(1))});
  document.body.classList.toggle('locked',needLogin()&&!SY.sess);
 }
@@ -2155,6 +2166,9 @@ function restore(file){
 }
 
 /* ---------- démarrage ---------- */
+$('#who').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();
+ if(b.dataset.a==='hlogin'){location.hash='#compte';render();setTimeout(()=>{const i=document.querySelector('#app input');if(i)i.focus()},100);return}
+ syClick(b.dataset.a,b)});
 $('#menu nav').addEventListener('click',e=>{if(e.target.closest('a'))$('#menu').open=false});
 document.addEventListener('click',e=>{const m=$('#menu');if(m.open&&!m.querySelector('nav').contains(e.target)&&!m.querySelector('summary').contains(e.target))m.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#menu').open){$('#menu').open=false;$('#menu summary').focus()}});
