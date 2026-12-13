@@ -190,6 +190,15 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 @media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.g3{grid-template-columns:1fr}.dh-ttc{margin-left:0;width:100%}.dh-act .sp{display:none}}
 @media(max-width:600px){.menu nav{min-width:min(280px,calc(100vw - 32px))}}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 90px 70px 130px 120px 40px;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
+.pr.hd{font-size:12px;color:var(--mute);font-weight:600;border-top:0}.pr input{min-height:40px;padding:6px 8px}.pr .x{min-height:36px;width:36px;padding:0;border-color:transparent;color:var(--mute);font-size:20px}
+@media(max-width:700px){.pr{grid-template-columns:repeat(3,minmax(0,1fr)) 40px}.pr>:first-child{grid-column:1/4}.pr .x{grid-column:4;grid-row:1}.pr.hd{display:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0 16px}.kpis div{background:var(--sup);color:#fff;border-radius:12px;padding:12px 14px}.kpis span{display:block;font-size:12px;color:#c9d6ea}.kpis b{font-size:20px}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--bg)}.mcard .mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.bar2{height:10px;background:var(--pan);border-radius:99px;margin:10px 0 6px;overflow:hidden}.bar2 b{display:block;height:100%;background:var(--grn)}
+.ftab{margin-top:10px}.clk{cursor:pointer}.clk:hover td{background:var(--pan)}
+.pill.fp-payee{background:color-mix(in srgb,var(--grn) 25%,#fff);color:#2e5a12}.pill.fp-emise{background:#fff1d6;color:#8a5a00}
+.hist{margin-top:22px}.hist summary{cursor:pointer}.htab td{vertical-align:top}.ha{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--line)}.ha-créa{background:#e3f1d6;color:#2e5a12}.ha-supp{background:#fde2de;color:#9b2c1f}.ha-modi{background:#e2eaf7;color:#163e7f}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .ucard{border:1px solid var(--line,#dde3ea);border-radius:10px;padding:12px;margin-bottom:12px;background:#fff}
 .ucard.off{opacity:.6}
@@ -210,7 +219,9 @@ th{font-size:13px;color:var(--mute);font-weight:600}
  <div id="st"><i></i><span>Chargement…</span><a id="sy" href="#compte" hidden></a><span id="who" hidden></span></div>
  <details class="menu" id="menu"><summary aria-label="Menu de navigation"><span aria-hidden="true">☰</span><span id="menu-cur">Menu</span><span class="car" aria-hidden="true">▾</span></summary>
  <nav>
+  <a href="#offres">Offres de services</a>
   <a href="#devis">Devis</a>
+  <a href="#factures">Factures</a>
   <a href="#pointage">Pointage</a>
   <a href="#equipe">Ouvriers et chantiers</a>
   <a href="#entreprise">Entreprise et prix</a>
@@ -379,8 +390,8 @@ function addLine(d,li,ln){const lot=d.lots[li];const last=lot.lignes[lot.lignes.
 /* ---------- état et stockage ---------- */
 const ENT_KEEP=['slogan','ville','adresse','tel','email','ninea','rccm','banque'];
 const entMerge=d=>{const o={...ENT0,...(d||{})};for(const k of ENT_KEEP)if(o[k]==null||o[k]==='')o[k]=ENT0[k];if(/0234292410102|2130201900380922440111/.test(String(o.banque).replace(/\s/g,'')))o.banque=ENT0.banque;return o};
-const S={entreprise:{...ENT0},logo:'',catalogue:null,marche:null,grades:null,devis:{},ouvriers:{},chantiers:{},pointages:{}};
-const COLS=['devis','ouvriers','chantiers','pointages','config'];
+const S={entreprise:{...ENT0},logo:'',catalogue:null,marche:null,grades:null,devis:{},ouvriers:{},chantiers:{},pointages:{},factures:{},offres:{},hist:{}};
+const COLS=['devis','ouvriers','chantiers','pointages','factures','offres','hist','config'];
 const LS='btp-devis-pointage-v1';
 let db=null,mode='init',pending={};
 const cat=()=>(S.catalogue||CAT0).map(priced);
@@ -397,7 +408,7 @@ function apply(path,data){
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({S,pending}))}catch(e){}}
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.S){Object.assign(S,o.S);S.entreprise=entMerge(S.entreprise);pending=o.pending||{}}}catch(e){}}
 let ft=null;
-function put(path,data,remote){apply(path,data);pending[path]=data==null?null:clone(data);saveLocal();clearTimeout(ft);ft=setTimeout(flush,700);if(!remote&&typeof SY!=='undefined'&&SY.on&&canWrite(path)){SY.out[path]=pending[path];sySave();syKick()}}
+function put(path,data,remote){const had=!remote&&getDoc(path)!=null;apply(path,data);if(!remote)try{histLog(path,data,had)}catch(e){}pending[path]=data==null?null:clone(data);saveLocal();clearTimeout(ft);ft=setTimeout(flush,700);if(!remote&&typeof SY!=='undefined'&&SY.on&&canWrite(path)){SY.out[path]=pending[path];sySave();syKick()}}
 const del=path=>put(path,null);
 let flushing=false;
 async function flush(){
@@ -468,8 +479,8 @@ function getDoc(path){
  return S[c]&&S[c][id]!=null?S[c][id]:null;
 }
 function allPaths(){const p=['config/entreprise'];if(S.logo)p.push('config/logo');if(S.catalogue)p.push('config/catalogue');if(S.marche)p.push('config/marche');if(S.grades)p.push('config/grades');
- for(const c of ['devis','ouvriers','chantiers','pointages'])for(const id of Object.keys(S[c]||{}))p.push(c+'/'+id);return p}
-const SY_OK=/^(config\/(entreprise|logo|catalogue|marche|grades)|(devis|ouvriers|chantiers|pointages)\/[^/]+)$/;
+ for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres','hist'])for(const id of Object.keys(S[c]||{}))p.push(c+'/'+id);return p}
+const SY_OK=/^(config\/(entreprise|logo|catalogue|marche|grades)|(devis|ouvriers|chantiers|pointages|factures|offres|hist)\/[^/]+)$/;
 
 /* ----- transport 1 : connecteur Supabase de claude.ai (version en ligne) ----- */
 async function syMcp(){let m=null;try{m=await window.claude?.use?.('mcp')}catch(e){}if(!m)throw {code:'no_mcp'};return m}
@@ -586,10 +597,10 @@ function syStart(){
 }
 /* ----- comptes, rôles et accès ----- */
 const ROLES={admin:'Administrateur',metreur:'Métreur / commercial',chef:'Chef de chantier'};
-const MODS=[['devis','Devis'],['pointage','Pointage'],['equipe','Ouvriers et chantiers'],['prix','Bibliothèque, prix et grilles'],['entreprise','Infos entreprise et logo']];
+const MODS=[['offres','Offres de services'],['devis','Devis'],['factures','Factures'],['pointage','Pointage'],['equipe','Ouvriers et chantiers'],['prix','Bibliothèque, prix et grilles'],['entreprise','Infos entreprise et logo']];
 const LEVELS=['Aucun accès','Lecture seule','Modification'];
-const PRESET={admin:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2},metreur:{devis:2,pointage:0,equipe:0,prix:2,entreprise:1},chef:{devis:0,pointage:2,equipe:2,prix:0,entreprise:1}};
-const VIEW_MODS={devis:['devis'],pointage:['pointage'],equipe:['equipe'],entreprise:['prix','entreprise']};
+const PRESET={admin:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2},metreur:{devis:2,pointage:0,equipe:0,prix:2,entreprise:1,factures:2,offres:2},chef:{devis:0,pointage:2,equipe:2,prix:0,entreprise:1,factures:0,offres:0}};
+const VIEW_MODS={offres:['offres'],factures:['factures'],devis:['devis'],pointage:['pointage'],equipe:['equipe'],entreprise:['prix','entreprise']};
 const needLogin=()=>SY.mode==='rest';
 const myRole=()=>needLogin()?(SY.sess?.me?.role||null):'admin';
 const isAdmin=()=>myRole()==='admin';
@@ -598,17 +609,20 @@ const lvl=m=>+(myPerms()[m]||0);
 const viewLvl=v=>v==='compte'?(myRole()?2:0):v==='utilisateurs'?(isAdmin()?2:0):v==='entreprise'?Math.max(lvl('prix'),lvl('entreprise')===2?2:0):Math.max(0,...(VIEW_MODS[v]||[]).map(lvl));
 function canView(v){return viewLvl(v)>=1}
 function canEditView(v){return viewLvl(v)>=2}
-function firstView(){return ['devis','pointage','equipe','entreprise','compte'].find(canView)||'compte'}
+function firstView(){return ['devis','offres','factures','pointage','equipe','entreprise','compte'].find(canView)||'compte'}
 function canWrite(p){if(isAdmin())return true;if(!myRole())return false;
+ if(/^hist\//.test(p)){const m=p.slice(5).split('_')[0];return lvl(m)===2}
+ if(/^factures\//.test(p))return lvl('factures')===2;
+ if(/^offres\//.test(p))return lvl('offres')===2;
  if(/^devis\//.test(p))return lvl('devis')===2;
  if(/^pointages\//.test(p))return lvl('pointage')===2;
  if(/^(ouvriers|chantiers)\//.test(p))return lvl('equipe')===2;
  if(p==='config/entreprise'||p==='config/logo')return lvl('entreprise')===2;
  if(p==='config/grades'||p==='config/catalogue'||p==='config/marche')return lvl('prix')===2;return false}
 /* lecture seule : on garde la navigation, les PDF et les exports */
-const RO_OK=new Set(['open','back','mode','dprev','dnext','dtoday','pdf','pdf2','dspdf','ptpdf','ptcsv','bak']);
+const RO_OK=new Set(['xhall','xoopen','xoback','xopdf','xfopen','xfback','xfpdf','open','back','mode','dprev','dnext','dtoday','pdf','pdf2','dspdf','ptpdf','ptcsv','bak']);
 function applyRO(){
- if(!['devis','pointage','equipe','entreprise'].includes(view)||canEditView(view))return;
+ if(!['devis','pointage','equipe','entreprise','offres','factures'].includes(view)||canEditView(view))return;
  const app=$('#app');
  app.querySelectorAll('input,select,textarea,button').forEach(el=>{
   if(el.matches('#ptc,#ptd,#cq')||el.closest('nav'))return;
@@ -619,7 +633,7 @@ function applyRO(){
 }
 function syLogoutClear(){
  SY.sess=null;SY.on=false;SY.out={};SY.cursor='';SY.init=false;SY.users=null;sySave();
- S.entreprise={...ENT0};S.logo='';S.catalogue=null;S.marche=null;S.grades=null;for(const c of ['devis','ouvriers','chantiers','pointages'])S[c]={};pending={};
+ S.entreprise={...ENT0};S.logo='';S.catalogue=null;S.marche=null;S.grades=null;for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres','hist'])S[c]={};pending={};
  try{localStorage.removeItem(LS)}catch(e){}
 }
 async function syUsers(){
@@ -776,7 +790,7 @@ function chantierCost(cid){
  return {cout,jh};
 }
 /* ---------- navigation ---------- */
-const VIEWS=['devis','pointage','equipe','entreprise','utilisateurs','compte'];
+const VIEWS=['offres','devis','factures','pointage','equipe','entreprise','utilisateurs','compte'];
 let view='devis',curDevis=null,ptChantier=null,ptDate=today(),ptMode='jour';
 function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'devis';if(needLogin()&&!SY.sess)view='login';else if(!canView(view))view=firstView();render()}
 addEventListener('hashchange',route);
@@ -791,10 +805,279 @@ function render(){
  if(view==='compte'){app.innerHTML=vCompte();return}
  if(view==='utilisateurs'){app.innerHTML=vUsers();return}
  if(view==='devis')app.innerHTML=vDevis();
+ else if(view==='offres')app.innerHTML=vOffres();
+ else if(view==='factures')app.innerHTML=vFactures();
  else if(view==='pointage')app.innerHTML=vPointage();
  else if(view==='equipe')app.innerHTML=vEquipe();
  else app.innerHTML=vEntreprise();
+ app.insertAdjacentHTML('beforeend',histPanel((VIEW_MODS[view]||[]).filter(m=>lvl(m)>=1)));
  applyRO();
+}
+
+/* ---------- historique des modifications ---------- */
+const HIST_MODS={devis:'Devis',factures:'Factures',offres:'Offres de services',pointage:'Pointage',equipe:'Ouvriers et chantiers',prix:'Prix et bibliothèque',entreprise:'Entreprise'};
+function histMod(path){const [c,id]=path.split('/');
+ if(c==='devis'||c==='factures'||c==='offres')return c;if(c==='pointages')return 'pointage';if(c==='ouvriers'||c==='chantiers')return 'equipe';
+ if(c==='config')return (id==='entreprise'||id==='logo')?'entreprise':'prix';return null}
+function histLabel(path,data){const [c,id]=path.split('/');const x=data||(S[c]&&S[c][id])||{};
+ switch(c){
+  case 'devis':return 'Devis '+(x.num||'')+(x.client?.nom?' – '+x.client.nom:'');
+  case 'factures':return 'Facture '+(x.num||'')+(S.devis[x.devisId]?.client?.nom?' – '+S.devis[x.devisId].client.nom:'');
+  case 'offres':return 'Offre '+(x.num||'')+(x.client?.nom?' – '+x.client.nom:'');
+  case 'ouvriers':return 'Ouvrier '+(x.nom||'');
+  case 'chantiers':return 'Chantier '+(x.nom||'');
+  case 'pointages':{const [ch,w]=id.split('_');return 'Pointage '+(S.chantiers[ch]?.nom||'')+(w?' – semaine du '+dfr(w):'')}
+  case 'config':return {entreprise:'Informations de l\'entreprise',logo:'Logo',catalogue:'Bibliothèque d\'ouvrages',marche:'Bordereau des prix du marché',grades:'Grille des taux journaliers'}[id]||id;
+ }return path}
+const histUser=()=>needLogin()?(SY.sess?.me?.nom||SY.sess?.me?.username||'?'):'Administrateur';
+const HC={},HT={};
+function histLog(path,data,had){
+ if(path.startsWith('hist/'))return;const mod=histMod(path);if(!mod)return;
+ const now=Date.now(),u=histUser();let h=HC[path];
+ const act=data==null?'suppression':(had?'modification':'création');
+ if(h&&h.u===u&&now-h.t0<15*60000&&act!=='suppression'){h.t=now;h.lib=histLabel(path,data)}
+ else{h=HC[path]={id:mod+'_'+now.toString(36)+Math.random().toString(36).slice(2,5),t0:now,t:now,u,act,lib:histLabel(path,data)}}
+ if(data==null)h.act='suppression';
+ clearTimeout(HT[path]);HT[path]=setTimeout(()=>put('hist/'+h.id,{t:new Date(h.t).toISOString(),u:h.u,mod,act:h.act,lib:h.lib,path}),1500);
+}
+let histAll={};
+function histPanel(mods){
+ if(!mods||!mods.length)return '';
+ const list=Object.values(S.hist||{}).filter(h=>mods.includes(h.mod)).sort((a,b)=>(b.t||'').localeCompare(a.t||''));
+ const k=mods.join(','),all=!!histAll[k],shown=all?list:list.slice(0,25);
+ return `<details class="hist card"><summary><b>Historique</b> <span class="small muted">${list.length} opération${list.length>1?'s':''}${list[0]?' · dernière le '+esc(hm(list[0].t)):''}</span></summary>
+ ${list.length?`<div class="scroll"><table class="htab"><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Élément</th></tr></thead><tbody>
+ ${shown.map(h=>`<tr><td class="small">${esc(hm(h.t))}</td><td>${esc(h.u||'')}</td><td><span class="ha ha-${esc((h.act||'').slice(0,4))}">${esc(h.act||'')}</span></td><td>${esc(h.lib||'')}</td></tr>`).join('')}
+ </tbody></table></div>${list.length>shown.length?`<button class="sm ghost" data-a="xhall" data-k="${esc(k)}">Afficher les ${list.length} opérations</button>`:''}`:'<p class="small muted">Aucune modification enregistrée pour l\'instant.</p>'}
+ </details>`;
+}
+
+/* ---------- offres de services ---------- */
+const OSTAT={brouillon:'Brouillon',envoyee:'Envoyée',acceptee:'Acceptée',refusee:'Refusée'};
+const PRESTA0=['Études architecturales (plans, façades, coupes)','Études techniques béton armé','Établissement du devis quantitatif et estimatif','Suivi et contrôle des travaux','Assistance à maîtrise d\'ouvrage','Expertise et diagnostic de bâtiment','Réalisation des travaux clés en main'];
+let curOff=null,curFac=null;
+function nextNumX(col,pre){const y=new Date().getFullYear();let m=0;const re=new RegExp('^'+pre+'-(\\d{4})-(\\d+)$');for(const x of Object.values(S[col]||{})){const r=re.exec(x.num||'');if(r&&+r[1]===y)m=Math.max(m,+r[2])}return pre+'-'+y+'-'+String(m+1).padStart(3,'0')}
+function offCalc(o){const ht=(o.prest||[]).reduce((s,p)=>s+Math.round(N(p.q)*N(p.pu)),0),tva=Math.round(ht*N(o.tva)/100);return {ht,tva,ttc:ht+tva}}
+function newOffre(){const e=S.entreprise;const o={id:uid(),num:nextNumX('offres','OFF'),date:today(),validite:30,statut:'brouillon',client:{nom:'',tel:'',adresse:''},objet:'',
+ intro:'Suite à votre demande, nous avons l\'honneur de vous soumettre notre offre de services pour la mission décrite ci-dessous.',prest:[{id:uid(),des:'',u:'forfait',q:1,pu:''}],delai:'',tva:N(e.tva),notes:e.conditions||'',updated:Date.now()};
+ put('offres/'+o.id,o);curOff=o.id;render();return o}
+const saveOff=(o,r)=>{o.updated=Date.now();put('offres/'+o.id,o);if(r)render()};
+function vOffres(){
+ const list=Object.values(S.offres||{}).sort((a,b)=>(b.updated||0)-(a.updated||0));
+ if(curOff&&!S.offres[curOff])curOff=null;
+ if(!curOff&&list.length&&innerWidth>1400)curOff=list[0].id;
+ const o=curOff&&S.offres[curOff];
+ const items=list.map(x=>`<button class="ditem" data-a="xoopen" data-id="${esc(x.id)}" ${x.id===curOff?'aria-current="true"':''}><b>${esc(x.client?.nom||'Client sans nom')}</b><span class="small muted">${esc(x.objet||'Sans objet')}</span>
+  <div class="row"><span>${esc(x.num)} · ${dfr(x.date)}</span><span class="pill p-${esc(x.statut)}">${esc(OSTAT[x.statut]||'')}</span></div><div class="num" style="font-weight:600">${F(offCalc(x).ttc)}</div></button>`).join('');
+ return `<div class="dv ${o?'open':''}"><div class="dlist-w"><div class="row" style="margin-bottom:12px"><h2 class="sp">Offres de services</h2><button class="pri" data-a="xonew">+ Nouvelle offre</button></div>
+  <div class="dlist">${items||'<p class="muted small">Aucune offre pour l\'instant. Une offre présente vos prestations (études, suivi, expertise…) et vos honoraires.</p>'}</div></div>
+  <div class="ed-w">${o?vOffEditor(o):`<div class="empty"><h3>Créez votre première offre de services</h3><p class="muted">Présentez vos prestations d'études, de conseil, de suivi de travaux ou d'expertise, avec vos honoraires, puis téléchargez l'offre en PDF à l'en-tête ECORSE AFRIC.</p><button class="pri" data-a="xonew">+ Nouvelle offre</button></div>`}</div></div>`;
+}
+function vOffEditor(o){const t=offCalc(o);
+ return `<button class="back sm" data-a="xoback" style="margin-bottom:10px">← Toutes les offres</button>
+ <div class="dhead"><div class="dh-id"><span class="dh-k">Offre de services</span><h2>${esc(o.num)}</h2><span class="pill">${esc(OSTAT[o.statut]||'')}</span></div>
+  <div class="dh-sub"><b>${esc(o.client.nom||'Client à renseigner')}</b>${o.objet?' · '+esc(o.objet):''}<span class="dh-ttc" data-o="ottc">${F(t.ttc)} TTC</span></div>
+  <div class="dh-act"><button class="pri" data-a="xopdf">⬇ Offre (PDF)</button><button data-a="xo2d" title="Crée un devis avec le même client et le même objet">Créer un devis</button><span class="sp"></span><button class="ghost" data-a="xodup">Dupliquer</button><button class="ghost danger" data-a="xodel">Supprimer</button></div></div>
+ <div class="ed"><div>
+  <h3 class="sect"><span>1</span>Client et mission</h3>
+  <div class="card grid g3">
+   <label>Client<input data-xo="client.nom" value="${esc(o.client.nom)}"></label><label>Téléphone<input data-xo="client.tel" value="${esc(o.client.tel)}" inputmode="tel"></label><label>Adresse<input data-xo="client.adresse" value="${esc(o.client.adresse)}"></label>
+   <label style="grid-column:1/-1">Objet de la mission<input data-xo="objet" value="${esc(o.objet)}" placeholder="Études et suivi des travaux d'une villa R+1"></label>
+   <label>Numéro<input data-xo="num" value="${esc(o.num)}"></label><label>Date<input type="date" data-xo="date" value="${esc(o.date)}"></label><label>Validité (jours)<input data-xo="validite" inputmode="numeric" value="${esc(o.validite)}"></label>
+   <label>Statut<select data-xo="statut">${Object.entries(OSTAT).map(([k,v])=>`<option value="${k}" ${k===o.statut?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label>Délai d'exécution<input data-xo="delai" value="${esc(o.delai)}" placeholder="4 semaines"></label><label>TVA %<input data-xo="tva" inputmode="decimal" value="${esc(o.tva)}"></label>
+   <label style="grid-column:1/-1">Introduction<textarea data-xo="intro">${esc(o.intro)}</textarea></label></div>
+  <h3 class="sect"><span>2</span>Prestations et honoraires</h3>
+  <div class="lot"><div class="pr hd"><span>Prestation</span><span>Unité</span><span class="num">Qté</span><span class="num">Prix unitaire HT</span><span class="num">Montant HT</span><span></span></div>
+   ${(o.prest||[]).map((p,i)=>`<div class="pr" data-pi="${i}"><input data-xp="des" value="${esc(p.des)}" placeholder="Description de la prestation" list="prl"><input data-xp="u" value="${esc(p.u)}" aria-label="Unité"><input data-xp="q" class="num" inputmode="decimal" value="${esc(p.q)}" aria-label="Quantité"><input data-xp="pu" class="num" inputmode="numeric" value="${esc(p.pu)}" aria-label="Prix unitaire HT"><span class="num" data-o="pt${i}" style="font-weight:600">${grp(N(p.q)*N(p.pu))}</span><button class="x" data-a="xpdel" aria-label="Supprimer la ligne">×</button></div>`).join('')}
+   <datalist id="prl">${PRESTA0.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <div class="lotf"><button class="sm" data-a="xpadd">+ Ajouter une prestation</button></div></div>
+  <h3 class="sect"><span>3</span>Conditions</h3><textarea data-xo="notes" aria-label="Conditions">${esc(o.notes)}</textarea>
+ </div><aside class="tot"><div class="r"><span>Total HT</span><span class="num" data-o="oht">${F(t.ht)}</span></div><div class="r"><span>TVA ${qf(N(o.tva))} %</span><span class="num" data-o="otva">${F(t.tva)}</span></div><hr><span class="small" style="color:#c9d6ea">Total TTC</span><div class="big num" style="text-align:left" data-o="ottc2">${F(t.ttc)}</div></aside></div>`;
+}
+function offRefresh(o){const t=offCalc(o),s=(k,v)=>{const e=$(`#app [data-o="${k}"]`);if(e)e.textContent=v};
+ (o.prest||[]).forEach((p,i)=>s('pt'+i,grp(N(p.q)*N(p.pu))));s('oht',F(t.ht));s('otva',F(t.tva));s('ottc',F(t.ttc)+' TTC');s('ottc2',F(t.ttc));
+ const li=$(`#app .ditem[data-id="${CSS.escape(o.id)}"] .num`);if(li)li.textContent=F(t.ttc)}
+async function offrePDF(o){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger. Vérifiez la connexion.');return}
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const t=offCalc(o);const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ const NAV=[22,62,127],GRN=[78,138,36],LGT=[238,246,231],INK=[26,29,33];
+ let y=pdfHeader(doc,'OFFRE DE SERVICES',[(S.entreprise.ville||'Dakar').toUpperCase()+', LE '+dfr(o.date),'CLIENT : '+(o.client.nom||'').toUpperCase()],['RÉF : '+o.num,'Validité : '+N(o.validite)+' jours']);
+ const ensure=n=>{if(y+n>H-26){doc.addPage();y=pdfLetterhead(doc)+2}};
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...NAV);const ob=doc.splitTextToSize('Objet : '+(o.objet||''),W-32);doc.text(ob,16,y);y+=ob.length*5.5+2;
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);
+ const civ=doc.splitTextToSize((o.client.nom?'À l\'attention de '+o.client.nom+(o.client.adresse?', '+o.client.adresse:''):''),W-32);if(o.client.nom){doc.text(civ,16,y);y+=civ.length*5+3}
+ if(o.intro){const il=doc.splitTextToSize(o.intro,W-32);doc.text(il,16,y);y+=il.length*5+5}
+ doc.autoTable({startY:y,head:[['N°','Prestation','Unité','Qté','Prix unitaire HT','Montant HT']],body:(o.prest||[]).filter(p=>p.des||N(p.pu)).map((p,i)=>[i+1,p.des,p.u,qf(N(p.q)),grp(N(p.pu)),grp(N(p.q)*N(p.pu))]),theme:'grid',
+  styles:{fontSize:9.5,cellPadding:2.4,lineColor:[225,229,233],lineWidth:.2,textColor:INK},headStyles:{fillColor:NAV,textColor:255},alternateRowStyles:{fillColor:[248,250,252]},
+  columnStyles:{0:{cellWidth:11},2:{cellWidth:18,halign:'center'},3:{cellWidth:14,halign:'right'},4:{cellWidth:32,halign:'right'},5:{cellWidth:32,halign:'right',fontStyle:'bold'}},margin:{top:44,bottom:24,left:16,right:16}});
+ y=doc.lastAutoTable.finalY+6;ensure(30);
+ doc.autoTable({startY:y,body:[['Total HT',F(t.ht)],['TVA '+qf(N(o.tva))+' %',F(t.tva)],['TOTAL TTC',F(t.ttc)]],theme:'plain',margin:{left:W-16-96,right:16},styles:{fontSize:9.5,cellPadding:2,textColor:INK},columnStyles:{0:{cellWidth:44},1:{halign:'right',fontStyle:'bold'}},
+  didParseCell:h=>{if(h.row.raw[0]==='TOTAL TTC'){h.cell.styles.fillColor=NAV;h.cell.styles.textColor=255;h.cell.styles.fontSize=11}else h.cell.styles.fillColor=[246,248,250]}});
+ y=doc.lastAutoTable.finalY+8;
+ const lettre='Arrêtée la présente offre à la somme de '+enLettres(t.ttc)+' francs CFA toutes taxes comprises ('+F(t.ttc)+').';
+ doc.setFont('helvetica','italic');doc.setFontSize(9.5);const ll=doc.splitTextToSize(lettre,W-40);ensure(ll.length*5+8);doc.setFillColor(...LGT);doc.rect(16,y-1,W-32,ll.length*5+5,'F');doc.setFillColor(...GRN);doc.rect(16,y-1,1.4,ll.length*5+5,'F');doc.text(ll,21,y+4);y+=ll.length*5+10;
+ doc.setFont('helvetica','normal');
+ const blk=(ti,tx)=>{if(!tx)return;const l=doc.splitTextToSize(tx,W-32);ensure(l.length*4.6+10);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...NAV);doc.text(ti,16,y);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...INK);doc.text(l,16,y+5.5);y+=l.length*4.6+11};
+ blk('Délai d\'exécution',o.delai);blk('Conditions',o.notes);
+ ensure(40);doc.setFontSize(9.5);doc.setFont('helvetica','bold');doc.setTextColor(...NAV);doc.text('Pour '+(S.entreprise.nom||'l\'entreprise'),16,y);doc.text('Bon pour accord, le client',W/2+4,y);
+ doc.setDrawColor(200,206,212);doc.setLineWidth(.3);doc.roundedRect(16,y+4,W/2-24,26,2,2,'S');doc.roundedRect(W/2+4,y+4,W/2-20,26,2,2,'S');
+ pdfFooter(doc);await save('Offre-'+slug(o.num)+'-'+slug(o.client.nom)+'.pdf',doc.output('blob'));
+}
+
+/* ---------- factures : avancement (% ou montant) et facture finale ---------- */
+const FSTAT={emise:'Émise',payee:'Payée'};
+const PAYM=['Virement bancaire','Chèque','Espèces','Wave','Orange Money'];
+function marcheF(d){const t=calc(d);return {ht:Math.round(t.net),ttc:Math.round(t.ttc),tva:Math.round(t.ttc)-Math.round(t.net),rate:N(d.tva)}}
+const facsOf=did=>Object.values(S.factures||{}).filter(f=>f.devisId===did).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.num||'').localeCompare(b.num||''));
+function facAmt(f){
+ const d=S.devis[f.devisId];if(!d)return {ht:0,tva:0,ttc:0,pct:0,ded:[]};const m=marcheF(d),r=m.rate/100;
+ if(f.type==='solde'){const ded=facsOf(f.devisId).filter(x=>x.type==='avance'&&x.id!==f.id).map(x=>({f:x,...facAmt(x)}));
+  const dh=ded.reduce((s,x)=>s+x.ht,0),dt=ded.reduce((s,x)=>s+x.ttc,0);const ht=m.ht-dh,ttc=m.ttc-dt;
+  return {ht,tva:ttc-ht,ttc,pct:m.ht?ht/m.ht*100:0,ded,dh,dt,m}}
+ let ht,ttc;if(f.mode==='montant'){ttc=Math.round(N(f.mttc));ht=Math.round(ttc/(1+r))}else{ht=Math.round(m.ht*N(f.pct)/100);ttc=ht+Math.round(ht*r)}
+ return {ht,tva:ttc-ht,ttc,pct:m.ht?ht/m.ht*100:0,ded:[],m};
+}
+function marcheState(d){const fs=facsOf(d.id),m=marcheF(d);let fac=0,pay=0,pct=0,solde=null;for(const f of fs){const a=facAmt(f);fac+=a.ttc;pct+=a.pct;if(f.statut==='payee')pay+=a.ttc;if(f.type==='solde')solde=f}
+ return {fs,m,fac,pay,pct,solde,reste:m.ttc-fac,du:fac-pay}}
+function newFacture(did,type){
+ const d=S.devis[did];if(!d)return;const st=marcheState(d);
+ if(st.solde){toast('La facture finale de ce devis existe déjà.');return}
+ if(type==='avance'&&st.pct>=99.99){toast('Le devis est déjà facturé à 100 %.');return}
+ const f={id:uid(),num:nextNumX('factures','FAC'),devisId:did,type,mode:'pct',pct:type==='avance'?Math.min(30,Math.round((100-st.pct)*100)/100):'',mttc:'',date:today(),echeance:15,statut:'emise',datePay:'',modePay:'Virement bancaire',notes:'',updated:Date.now()};
+ put('factures/'+f.id,f);curFac=f.id;render();scrollTo(0,0);
+}
+const saveFac=(f,r)=>{f.updated=Date.now();put('factures/'+f.id,f);if(r)render()};
+const facType=f=>f.type==='solde'?'Facture finale (solde)':'Facture d\'avancement';
+function vFactures(){
+ if(curFac&&!S.factures[curFac])curFac=null;
+ if(curFac)return vFacEditor(S.factures[curFac]);
+ const acc=Object.values(S.devis).filter(d=>d.statut==='accepte'||facsOf(d.id).length).sort((a,b)=>(b.updated||0)-(a.updated||0));
+ let tf=0,tp=0;for(const d of acc){const s=marcheState(d);tf+=s.fac;tp+=s.pay}
+ return `<div class="row" style="margin-bottom:6px"><h2 class="sp">Factures</h2></div>
+ <p class="muted small" style="margin-top:0">Une facture se crée à partir d'un devis accepté par le client (statut « Accepté » dans le devis). Les factures d'avancement se font en pourcentage ou en montant ; la facture finale reprend le total du devis validé et déduit les factures d'avance.</p>
+ ${acc.length?`<div class="kpis"><div><span>Facturé</span><b>${F(tf)}</b></div><div><span>Encaissé</span><b>${F(tp)}</b></div><div><span>Reste à encaisser</span><b>${F(tf-tp)}</b></div></div>`:''}
+ ${acc.map(d=>{const s=marcheState(d),p=Math.max(0,Math.min(100,s.pct));
+  return `<section class="mcard"><div class="mh"><div><b>${esc(d.client?.nom||'Client')}</b> · ${esc(d.objet||'')}<div class="small muted">Devis ${esc(d.num)} du ${dfr(d.date)}${d.statut!=='accepte'?' · <span style="color:var(--ko)">devis non accepté</span>':''}</div></div>
+   <div class="num"><span class="small muted">Marché TTC</span><br><b>${F(s.m.ttc)}</b></div></div>
+   <div class="bar2"><b style="width:${p}%"></b></div>
+   <div class="row small" style="justify-content:space-between"><span>Facturé ${qf(Math.round(s.pct*100)/100)} % · ${F(s.fac)}</span><span>Encaissé ${F(s.pay)}</span><span>Reste à facturer ${F(s.reste)}</span></div>
+   ${s.fs.length?`<div class="scroll"><table class="ftab"><thead><tr><th>N°</th><th>Date</th><th>Type</th><th class="num">%</th><th class="num">Montant TTC</th><th>Statut</th></tr></thead><tbody>
+    ${s.fs.map(f=>{const a=facAmt(f);return `<tr data-a="xfopen" data-id="${esc(f.id)}" tabindex="0" class="clk"><td><b>${esc(f.num)}</b></td><td>${dfr(f.date)}</td><td>${facType(f)}</td><td class="num">${qf(Math.round(a.pct*100)/100)}</td><td class="num">${F(a.ttc)}</td><td><span class="pill fp-${esc(f.statut)}">${esc(FSTAT[f.statut]||'')}</span></td></tr>`}).join('')}</tbody></table></div>`:''}
+   <div class="row" style="margin-top:10px">${s.solde?'<span class="small muted">Facture finale émise : marché entièrement facturé.</span>':`${d.statut==='accepte'?`<button class="pri sm" data-a="xfnew" data-id="${esc(d.id)}" data-t="avance" ${s.pct>=99.99?'disabled':''}>+ Facture d'avancement</button><button class="sm" data-a="xfnew" data-id="${esc(d.id)}" data-t="solde">Facture finale (solde)</button>`:''}`}</div>
+  </section>`}).join('')||`<div class="empty"><h3>Aucun devis accepté pour l'instant</h3><p class="muted">Ouvrez un devis et passez son statut à « Accepté » quand le client l'a validé : vous pourrez alors le facturer ici.</p><a href="#devis"><button class="pri">Ouvrir les devis</button></a></div>`}`;
+}
+function vFacEditor(f){
+ const d=S.devis[f.devisId],a=facAmt(f);if(!d)return '<p>Devis introuvable.</p><button data-a="xfback">← Retour</button>';
+ const s=marcheState(d);const m=a.m;
+ return `<button class="sm" data-a="xfback" style="margin-bottom:10px">← Toutes les factures</button>
+ <div class="dhead"><div class="dh-id"><span class="dh-k">${facType(f)}</span><h2>${esc(f.num)}</h2><span class="pill">${esc(FSTAT[f.statut])}</span></div>
+  <div class="dh-sub"><b>${esc(d.client?.nom||'')}</b> · devis ${esc(d.num)}${d.objet?' · '+esc(d.objet):''}<span class="dh-ttc">${F(a.ttc)} TTC</span></div>
+  <div class="dh-act"><button class="pri" data-a="xfpdf">⬇ Facture (PDF)</button><span class="sp"></span><button class="ghost danger" data-a="xfdel">Supprimer</button></div></div>
+ <div class="ed"><div>
+  <h3 class="sect"><span>1</span>Facture</h3>
+  <div class="card grid g3">
+   <label>Numéro<input data-xf="num" value="${esc(f.num)}"></label><label>Date<input type="date" data-xf="date" value="${esc(f.date)}"></label><label>Échéance (jours)<input data-xf="echeance" inputmode="numeric" value="${esc(f.echeance)}"></label>
+   ${f.type==='avance'?`<label>Calcul<select data-xf="mode"><option value="pct" ${f.mode!=='montant'?'selected':''}>Pourcentage du marché</option><option value="montant" ${f.mode==='montant'?'selected':''}>Montant TTC</option></select></label>
+   ${f.mode==='montant'?`<label>Montant TTC<input data-xf="mttc" inputmode="numeric" value="${esc(f.mttc)}"></label>`:`<label>Pourcentage %<input data-xf="pct" inputmode="decimal" value="${esc(f.pct)}"></label>`}<span></span>`:''}
+  </div>
+  <h3 class="sect"><span>2</span>Paiement</h3>
+  <div class="card grid g3">
+   <label>Statut<select data-xf="statut">${Object.entries(FSTAT).map(([k,v])=>`<option value="${k}" ${k===f.statut?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label>Date de paiement<input type="date" data-xf="datePay" value="${esc(f.datePay)}"></label>
+   <label>Mode de paiement<select data-xf="modePay">${PAYM.map(x=>`<option ${x===f.modePay?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+   <label style="grid-column:1/-1">Remarques imprimées<textarea data-xf="notes">${esc(f.notes)}</textarea></label></div>
+  ${f.type==='solde'?`<h3 class="sect"><span>3</span>Factures d'avance déduites</h3><div class="card">${a.ded.length?`<table><thead><tr><th>N°</th><th>Date</th><th class="num">%</th><th class="num">TTC</th><th>Statut</th></tr></thead><tbody>${a.ded.map(x=>`<tr><td>${esc(x.f.num)}</td><td>${dfr(x.f.date)}</td><td class="num">${qf(Math.round(x.pct*100)/100)}</td><td class="num">${F(x.ttc)}</td><td>${esc(FSTAT[x.f.statut])}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted" style="margin:0">Aucune facture d\'avance : la facture finale reprend tout le marché.</p>'}</div>`:''}
+ </div>
+ <aside class="tot">
+  <div class="r"><span>Marché HT (devis ${esc(d.num)})</span><span class="num">${F(m.ht)}</span></div>
+  <div class="r"><span>Marché TTC</span><span class="num">${F(m.ttc)}</span></div><hr>
+  ${f.type==='solde'?`<div class="r"><span>Avances déduites TTC</span><span class="num">−${F(a.dt)}</span></div>`:`<div class="r"><span>Avancement</span><span class="num" data-o="fpct">${qf(Math.round(a.pct*100)/100)} %</span></div>`}
+  <div class="r"><span>Montant HT</span><span class="num" data-o="fht">${F(a.ht)}</span></div>
+  <div class="r"><span>TVA ${qf(m.rate)} %</span><span class="num" data-o="ftva">${F(a.tva)}</span></div>
+  <span class="small" style="color:#c9d6ea">${f.type==='solde'?'Net à payer TTC':'Montant de la facture TTC'}</span><div class="big num" style="text-align:left" data-o="fttc">${F(a.ttc)}</div>
+  <div class="marg"><div class="r"><span>Cumul facturé</span><span class="num" data-o="fcum">${F(s.fac)}</span></div><div class="r"><span>Reste à facturer</span><span class="num" data-o="frest">${F(s.reste)}</span></div><div class="r"><span>Encaissé</span><span class="num">${F(s.pay)}</span></div></div>
+ </aside></div>`;
+}
+function facRefresh(f){const a=facAmt(f),d=S.devis[f.devisId],s=marcheState(d),st=(k,v)=>{const e=$(`#app [data-o="${k}"]`);if(e)e.textContent=v};
+ st('fpct',qf(Math.round(a.pct*100)/100)+' %');st('fht',F(a.ht));st('ftva',F(a.tva));st('fttc',F(a.ttc));st('fcum',F(s.fac));st('frest',F(s.reste));const h=$('#app .dh-ttc');if(h)h.textContent=F(a.ttc)+' TTC'}
+async function facturePDF(f){
+ if(!window.jspdf){toast('Le module PDF n\'a pas pu se charger. Vérifiez la connexion.');return}
+ const d=S.devis[f.devisId];if(!d)return;const a=facAmt(f),m=a.m;
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ const NAV=[22,62,127],GRN=[78,138,36],LGT=[238,246,231],INK=[26,29,33],MUT=[93,102,112];
+ const n=f.type==='avance'?facsOf(f.devisId).filter(x=>x.type==='avance').findIndex(x=>x.id===f.id)+1:0;
+ let y=pdfHeader(doc,'FACTURE N° '+f.num,[(S.entreprise.ville||'Dakar').toUpperCase()+', LE '+dfr(f.date),'CLIENT : '+(d.client?.nom||'').toUpperCase()],[f.type==='solde'?'FACTURE FINALE (SOLDE)':'FACTURE D\'AVANCEMENT N° '+n,'Réf. devis : '+d.num+' du '+dfr(d.date)]);
+ const ensure=k=>{if(y+k>H-26){doc.addPage();y=pdfLetterhead(doc)+2}};
+ const bw=(W-32-6)/2,bh=24;
+ const box=(bx,ttl,lines)=>{doc.setDrawColor(221,225,229);doc.setLineWidth(.3);doc.roundedRect(bx,y,bw,bh,2,2,'S');doc.setFillColor(...NAV);doc.roundedRect(bx,y,bw,7,2,2,'F');doc.rect(bx,y+4,bw,3,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(255,255,255);doc.text(ttl,bx+4,y+5);let yy=y+12.5;
+  lines.forEach(([tx,b])=>{if(!tx)return;doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(b?10.5:9);doc.setTextColor(...INK);const tl=doc.splitTextToSize(String(tx),bw-8).slice(0,2);doc.text(tl,bx+4,yy);yy+=tl.length*(b?5:4.4)})};
+ box(16,'CLIENT',[[d.client?.nom||'—',1],[d.client?.adresse],[d.client?.tel&&'Tél. '+d.client.tel]]);
+ box(16+bw+6,'CHANTIER',[[d.objet||'—',1],[d.lieu&&'Lieu : '+d.lieu]]);y+=bh+8;
+ const body=[];
+ if(f.type==='avance'){
+  body.push(['Montant du marché (devis '+d.num+' accepté)','',grp(m.ht)]);
+  body.push(['Avancement facturé : '+(f.mode==='montant'?'montant convenu de '+F(N(f.mttc))+' TTC':qf(N(f.pct))+' % du marché'),qf(Math.round(a.pct*100)/100)+' %',grp(a.ht)]);
+ }else{
+  d.lots.forEach((lot,i)=>{const t=calc(d);if(!lot.lignes.some(l=>l.des||N(l.q)))return;body.push(['Lot '+(i+1)+' — '+lotT(lot),'',grp(t.lots[i])])});
+  const t=calc(d);if(t.rem)body.push(['Remise '+qf(N(d.remise))+' %','','-'+grp(t.rem)]);
+ }
+ doc.autoTable({startY:y,head:[['Désignation','Taux','Montant HT']],body,theme:'grid',styles:{fontSize:9.5,cellPadding:2.4,lineColor:[225,229,233],lineWidth:.2,textColor:INK},headStyles:{fillColor:NAV,textColor:255},
+  alternateRowStyles:{fillColor:[248,250,252]},columnStyles:{1:{cellWidth:22,halign:'right'},2:{cellWidth:34,halign:'right',fontStyle:'bold'}},margin:{top:44,bottom:24,left:16,right:16}});
+ y=doc.lastAutoTable.finalY+6;
+ const tr=[];
+ if(f.type==='solde'){tr.push(['Total du marché HT',F(m.ht)],['TVA '+qf(m.rate)+' %',F(m.tva)],['Total du marché TTC',F(m.ttc)]);
+  a.ded.forEach(x=>tr.push(['Déduction facture d\'avance '+x.f.num+(x.f.statut==='payee'?' (payée)':' (non payée)'),'-'+F(x.ttc)]));
+  tr.push(['NET À PAYER TTC',F(a.ttc)]);
+ }else tr.push(['Montant HT',F(a.ht)],['TVA '+qf(m.rate)+' %',F(a.tva)],['NET À PAYER TTC',F(a.ttc)]);
+ ensure(tr.length*7+6);
+ doc.autoTable({startY:y,body:tr,theme:'plain',margin:{left:W-16-110,right:16},styles:{fontSize:9.5,cellPadding:2,textColor:INK},columnStyles:{0:{cellWidth:72},1:{halign:'right',fontStyle:'bold'}},
+  didParseCell:h=>{const k=h.row.raw[0];if(k==='NET À PAYER TTC'){h.cell.styles.fillColor=NAV;h.cell.styles.textColor=255;h.cell.styles.fontSize=11}else if(/^Déduction/.test(k)){h.cell.styles.fillColor=LGT;h.cell.styles.textColor=GRN}else h.cell.styles.fillColor=[246,248,250]}});
+ y=doc.lastAutoTable.finalY+8;
+ if(f.type==='solde'&&a.ded.some(x=>x.f.statut!=='payee')){const nd=a.ded.filter(x=>x.f.statut!=='payee').reduce((s,x)=>s+x.ttc,0);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(192,57,43);ensure(8);doc.text('Reste dû sur factures d\'avance non payées : '+F(nd)+'  ·  Total restant à régler : '+F(a.ttc+nd),16,y);y+=8}
+ const lettre='Arrêtée la présente facture à la somme de '+enLettres(a.ttc)+' francs CFA toutes taxes comprises ('+F(a.ttc)+').';
+ doc.setFont('helvetica','italic');doc.setFontSize(9.5);doc.setTextColor(...INK);const ll=doc.splitTextToSize(lettre,W-40);ensure(ll.length*5+8);doc.setFillColor(...LGT);doc.rect(16,y-1,W-32,ll.length*5+5,'F');doc.setFillColor(...GRN);doc.rect(16,y-1,1.4,ll.length*5+5,'F');doc.text(ll,21,y+4);y+=ll.length*5+10;
+ doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+ const inf=[['Échéance',N(f.echeance)?N(f.echeance)+' jours à compter de la date de facture':'à réception'],['Règlement',(f.modePay||'Virement bancaire')+(S.entreprise.banque?' · '+S.entreprise.banque:'')]];
+ if(f.statut==='payee')inf.push(['Statut','Payée'+(f.datePay?' le '+dfr(f.datePay):'')]);
+ ensure(inf.length*6+4);inf.forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.setTextColor(...NAV);doc.text(k+' :',16,y);doc.setFont('helvetica','normal');doc.setTextColor(...INK);doc.text(doc.splitTextToSize(v,W-60)[0],46,y);y+=6});
+ if(f.notes){const nl=doc.splitTextToSize(f.notes,W-32);ensure(nl.length*4.6+4);doc.setTextColor(...MUT);doc.text(nl,16,y+2);y+=nl.length*4.6+6}
+ y+=4;ensure(36);doc.setFont('helvetica','bold');doc.setTextColor(...NAV);doc.text('Pour '+(S.entreprise.nom||'l\'entreprise'),W-16-80,y);doc.setDrawColor(200,206,212);doc.roundedRect(W-16-80,y+4,80,26,2,2,'S');
+ pdfFooter(doc);await save('Facture-'+slug(f.num)+'-'+slug(d.client?.nom)+'.pdf',doc.output('blob'));
+}
+/* événements des nouveaux menus */
+function xClick(a,b){
+ const o=S.offres?.[curOff],f=S.factures?.[curFac];
+ switch(a){
+  case 'xhall':histAll[b.dataset.k]=true;render();return true;
+  case 'xonew':newOffre();return true;
+  case 'xoopen':curOff=b.dataset.id;render();scrollTo(0,0);return true;
+  case 'xoback':curOff=null;render();return true;
+  case 'xopdf':offrePDF(o);return true;
+  case 'xodup':{const c=clone(o);c.id=uid();c.num=nextNumX('offres','OFF');c.date=today();c.statut='brouillon';saveOff(c);curOff=c.id;render();toast('Offre dupliquée');return true}
+  case 'xodel':if(!confirmTap(b,'xodel','Confirmer la suppression'))return true;del('offres/'+o.id);curOff=null;render();toast('Offre supprimée');return true;
+  case 'xpadd':o.prest.push({id:uid(),des:'',u:'forfait',q:1,pu:''});saveOff(o,true);{const l=document.querySelectorAll('#app .pr:not(.hd) [data-xp=des]');l[l.length-1]?.focus()}return true;
+  case 'xpdel':o.prest.splice(+b.closest('.pr').dataset.pi,1);saveOff(o,true);return true;
+  case 'xo2d':{const dv=newDevis();dv.client={...o.client};dv.objet=o.objet;saveDevis(dv);curDevis=dv.id;location.hash='devis';toast('Devis créé à partir de l\'offre');return true}
+  case 'xfnew':newFacture(b.dataset.id,b.dataset.t);return true;
+  case 'xfopen':curFac=b.dataset.id;render();scrollTo(0,0);return true;
+  case 'xfback':curFac=null;render();return true;
+  case 'xfpdf':facturePDF(f);return true;
+  case 'xfdel':if(!confirmTap(b,'xfdel','Confirmer la suppression'))return true;del('factures/'+f.id);curFac=null;render();toast('Facture supprimée');return true;
+  case 'xdfac':curFac=null;location.hash='factures';return true;
+ }return false;
+}
+function xInput(el){
+ if(view==='offres'&&curOff){const o=S.offres[curOff];if(!o)return false;
+  if(el.dataset.xo){const k=el.dataset.xo;if(k.startsWith('client.'))o.client[k.slice(7)]=el.value;else o[k]=el.value;saveOff(o,el.tagName==='SELECT');if(el.tagName!=='SELECT')offRefresh(o);return true}
+  if(el.dataset.xp){const p=o.prest[+el.closest('.pr').dataset.pi];p[el.dataset.xp]=el.value;saveOff(o);offRefresh(o);return true}}
+ if(view==='factures'&&curFac){const f=S.factures[curFac];if(!f||!el.dataset.xf)return false;const k=el.dataset.xf;
+  if(k==='pct'){const s=marcheState(S.devis[f.devisId]);const other=s.pct-facAmt(f).pct;let v=N(el.value);if(v+other>100.0001){v=Math.max(0,Math.round((100-other)*100)/100);toast('Le cumul ne peut pas dépasser 100 % du marché ('+qf(v)+' % maximum)')}f.pct=String(el.value).trim()===''?'':v}
+  else f[k]=el.value;
+  if(k==='statut'&&el.value==='payee'&&!f.datePay)f.datePay=today();
+  saveFac(f,el.tagName==='SELECT');if(el.tagName!=='SELECT')facRefresh(f);return true}
+ return false;
 }
 
 /* ---------- vue devis ---------- */
@@ -850,7 +1133,7 @@ function vEditor(d){
  <div class="dhead">
   <div class="dh-id"><span class="dh-k">Devis</span><h2>${esc(d.num)}</h2><span class="pill p-${esc(d.statut)}">${esc(STATUTS[d.statut]||'')}</span></div>
   <div class="dh-sub"><b>${esc(d.client.nom||'Client à renseigner')}</b>${d.objet?' · '+esc(d.objet):''}<span class="dh-ttc" data-o="httc">${F(t.ttc)} TTC</span></div>
-  <div class="dh-act"><button class="pri" data-a="pdf">⬇ Devis client (PDF)</button><button data-a="dspdf" title="Document interne confidentiel">Déboursé sec interne</button><button data-a="pdf2">Les deux</button><span class="sp"></span><button class="ghost" data-a="dup">Dupliquer</button><button class="ghost danger" data-a="ddel">Supprimer</button></div>
+  <div class="dh-act"><button class="pri" data-a="pdf">⬇ Devis client (PDF)</button><button data-a="dspdf" title="Document interne confidentiel">Déboursé sec interne</button>${d.statut==='accepte'?'<button data-a="xdfac">Facturer</button>':''}<button data-a="pdf2">Les deux</button><span class="sp"></span><button class="ghost" data-a="dup">Dupliquer</button><button class="ghost danger" data-a="ddel">Supprimer</button></div>
  </div>
  <div class="ed"><div>
   <h3 class="sect"><span>1</span>Client et chantier</h3>
@@ -1596,6 +1879,7 @@ async function paieCSV(){
 const app=$('#app');
 app.addEventListener('input',e=>{
  const el=e.target;
+ if(xInput(el))return;
  if(view==='devis'){const d=S.devis[curDevis];if(!d)return;
   if(el.dataset.d){const k=el.dataset.d;if(k.startsWith('client.'))d.client[k.slice(7)]=el.value;else d[k]=el.value;
    refreshTotals(d);saveDevis(d);
@@ -1659,6 +1943,7 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  const d=S.devis[curDevis];
  if(a.startsWith('sy')){syClick(a,b);return}
+ if(a[0]==='x'&&xClick(a,b))return;
  switch(a){
   case 'new':newDevis();break;
   case 'open':curDevis=b.dataset.id;render();scrollTo(0,0);break;
@@ -1701,7 +1986,7 @@ app.addEventListener('click',e=>{
   case 'catauto':{const id=b.closest('tr').dataset.k;const items=clone(cat());const it=items.find(x=>x.id===id);if(it){it.auto=it.auto===false?true:false}saveCat(items);render();break}
   case 'catdel':{const id=b.closest('tr').dataset.k;saveCat(clone(cat()).filter(x=>x.id!==id));render();break}
   case 'catreset':if(!confirmTap(b,'catreset','Confirmer ?'))return;del('config/catalogue');render();break;
-  case 'bak':save('sauvegarde-btp-gest-'+today()+'.json',JSON.stringify({version:1,entreprise:S.entreprise,logo:S.logo,catalogue:S.catalogue,marche:S.marche,grades:S.grades,devis:S.devis,ouvriers:S.ouvriers,chantiers:S.chantiers,pointages:S.pointages},null,1));break;
+  case 'bak':save('sauvegarde-btp-gest-'+today()+'.json',JSON.stringify({version:1,entreprise:S.entreprise,logo:S.logo,catalogue:S.catalogue,marche:S.marche,grades:S.grades,devis:S.devis,ouvriers:S.ouvriers,chantiers:S.chantiers,pointages:S.pointages,factures:S.factures,offres:S.offres},null,1));break;
  }
 });
 $('#dlg').addEventListener('change',e=>{const el=e.target;
@@ -1731,7 +2016,7 @@ function loadLogo(file){
 function restore(file){
  file.text().then(t=>{const o=JSON.parse(t);if(!o||o.version!==1)throw 0;
   if(o.entreprise)put('config/entreprise',o.entreprise);if(o.logo)put('config/logo',{data:o.logo});if(o.catalogue)put('config/catalogue',{items:o.catalogue});if(o.marche)put('config/marche',o.marche);if(o.grades)put('config/grades',{grille:o.grades});
-  for(const c of ['devis','ouvriers','chantiers','pointages'])for(const [id,v] of Object.entries(o[c]||{}))put(c+'/'+id,v);
+  for(const c of ['devis','ouvriers','chantiers','pointages','factures','offres'])for(const [id,v] of Object.entries(o[c]||{}))put(c+'/'+id,v);
   render();toast('Sauvegarde restaurée')}).catch(()=>toast('Fichier de sauvegarde invalide'));
 }
 
