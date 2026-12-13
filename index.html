@@ -304,6 +304,13 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog
 .feed{list-style:none;margin:0;padding:0}.feed li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.feed li:last-child{border:0}
 .feed .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--grn);box-shadow:0 0 0 4px color-mix(in srgb,var(--grn) 20%,transparent)}
 @media(prefers-reduced-motion:reduce){#app.enter>*{animation:none}.chart i,.bar2 b{transition:none}}
+.ptabs{display:flex;gap:6px;margin:4px 0 14px;border-bottom:1px solid var(--line)}
+.ptab{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 16px;font-weight:600;color:var(--mute);box-shadow:none;cursor:pointer}
+.ptab:hover{color:var(--sup);transform:none}.ptab.on{color:var(--sup);border-bottom-color:var(--grn)}
+.rolepick{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.rolepick legend{font-size:13px;font-weight:600;margin-bottom:6px;padding:0}
+.rcard{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.rcard:has(input:checked){border-color:var(--grn);box-shadow:0 0 0 3px rgba(114,183,59,.18)}.rcard input{margin-top:2px;accent-color:#4E8A24;width:18px!important;height:18px;min-height:0!important;padding:0!important;flex:none;box-shadow:none!important}
+.rcard span{display:flex;flex-direction:column;gap:3px}.rcard small{color:var(--mute);font-size:12px;font-weight:400}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -320,7 +327,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35)}dialog
   <a href="#pointage">Pointage</a>
   <a href="#equipe">Ouvriers et chantiers</a>
   <a href="#entreprise">Entreprise et prix</a>
-  <a href="#utilisateurs">Utilisateurs et permissions</a>
+  <a href="#utilisateurs">Paramètres</a>
   <a href="#compte">Compte</a>
  </nav></details>
 </div></header>
@@ -691,10 +698,14 @@ function syStart(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.on)syncNow()});
 }
 /* ----- comptes, rôles et accès ----- */
-const ROLES={admin:'Administrateur',metreur:'Métreur / commercial',chef:'Chef de chantier'};
+const ROLES={admin:'Administrateur',editeur:'Éditeur',lecteur:'Lecteur'};
+const ROLES_OLD={metreur:'Métreur / commercial',chef:'Chef de chantier'};
+const ROLE_ALL={...ROLES,...ROLES_OLD};
+const ROLE_DESC={admin:'Accès complet à toute l\'application, gère les comptes et les permissions.',editeur:'Peut consulter et modifier tous les modules, sans gérer les comptes.',lecteur:'Peut tout consulter, sans rien modifier.'};
+let paramTab='perm';
 const MODS=[['offres','Offres de services'],['devis','Devis'],['factures','Factures'],['pointage','Pointage'],['equipe','Ouvriers et chantiers'],['prix','Bibliothèque, prix et grilles'],['entreprise','Infos entreprise et logo']];
 const LEVELS=['Aucun accès','Lecture seule','Modification'];
-const PRESET={admin:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2},metreur:{devis:2,pointage:0,equipe:0,prix:2,entreprise:1,factures:2,offres:2},chef:{devis:0,pointage:2,equipe:2,prix:0,entreprise:1,factures:0,offres:0}};
+const PRESET={admin:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2},editeur:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2,factures:2,offres:2},lecteur:{devis:1,pointage:1,equipe:1,prix:1,entreprise:1,factures:1,offres:1},metreur:{devis:2,pointage:0,equipe:0,prix:2,entreprise:1,factures:2,offres:2},chef:{devis:0,pointage:2,equipe:2,prix:0,entreprise:1,factures:0,offres:0}};
 const VIEW_MODS={offres:['offres'],factures:['factures'],devis:['devis'],pointage:['pointage'],equipe:['equipe'],entreprise:['prix','entreprise']};
 const needLogin=()=>SY.mode==='rest';
 const myRole=()=>needLogin()?(SY.sess?.me?.role||null):'admin';
@@ -745,7 +756,7 @@ function headerUser(){
  const el=$('#who');if(!el)return;
  const me=needLogin()?SY.sess?.me:null,nm=me?(me.nom||me.username):(needLogin()?'':'Administrateur'),ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
  el.hidden=false;
- el.innerHTML='<span class="cst" id="cst"><i></i><span></span></span>'+(nm?`<details class="umenu" id="umenu"><summary class="uav" title="${esc(nm)}" aria-label="Menu utilisateur">${esc(ini||'?')}</summary><div class="udrop"><b>${esc(nm)}</b><small>${esc(me?(ROLES[me.role]||''):'Accès complet')}</small><a href="#compte">Mon compte</a>${needLogin()?'<button class="ubtn" data-a="sylogout">Déconnecter</button>':''}</div></details>`
+ el.innerHTML='<span class="cst" id="cst"><i></i><span></span></span>'+(nm?`<details class="umenu" id="umenu"><summary class="uav" title="${esc(nm)}" aria-label="Menu utilisateur">${esc(ini||'?')}</summary><div class="udrop"><b>${esc(nm)}</b><small>${esc(me?(ROLE_ALL[me.role]||''):'Accès complet')}</small><a href="#compte">Mon compte</a>${needLogin()?'<button class="ubtn" data-a="sylogout">Déconnecter</button>':''}</div></details>`
   :'<button class="ubtn in" data-a="hlogin">Se connecter</button>');
  connState();
  document.querySelectorAll('nav a').forEach(a=>{a.hidden=!canView(a.getAttribute('href').slice(1))});
@@ -785,25 +796,39 @@ function vCompte(){
  const me=SY.sess?.me;
  return `<h2>${needLogin()?'Mon compte':'Utilisateurs et synchronisation'}</h2>
  ${needLogin()&&me?`<section class="sec"><div class="card">
-  <p style="margin:0 0 10px"><b>${esc(me.nom||me.username)}</b> · identifiant <b>${esc(me.username)}</b> · ${esc(ROLES[me.role]||me.role)}</p>
+  <p style="margin:0 0 10px"><b>${esc(me.nom||me.username)}</b> · identifiant <b>${esc(me.username)}</b> · ${esc(ROLE_ALL[me.role]||me.role)}</p>
   <div class="row"><input id="mypw" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password" style="max-width:260px"><button class="sm" data-a="symypw">Changer mon mot de passe</button><span class="sp"></span><button class="ghost danger" data-a="sylogout">Se déconnecter</button></div>
  </div></section>`:''}
  <section class="sec"><h3>Synchronisation des données</h3><div class="card" id="syp">${syPanelBody()}</div>
  ${window.BTP_STANDALONE&&!window.AndroidBridge?'<p class="small" style="margin-top:8px"><a href="BTP-GEST.apk" download>Télécharger l\'application Android (APK)</a></p>':''}</section>
-${isAdmin()?`<p class="small"><a href="#utilisateurs">Gérer les utilisateurs et leurs permissions</a></p>`:''}`;
+${isAdmin()?`<p class="small"><a href="#utilisateurs">Paramètres : permissions et comptes</a></p>`:''}`;
 }
 function vUsers(){
- return `<div class="row"><h2 class="sp">Utilisateurs et permissions</h2><button class="sm ghost" data-a="syuload">Actualiser</button></div>
- <p class="small muted">Créez les comptes de votre équipe et choisissez pour chacun ce qu'il peut voir et modifier. Le rôle remplit les permissions par défaut ; vous pouvez ensuite les ajuster une par une. L'administrateur a toujours accès à tout, y compris à cette page.</p>
+ const T=[['perm','Permissions'],['new','Créer un compte']];
+ return `<div class="row"><h2 class="sp">Paramètres</h2><button class="sm ghost" data-a="syuload">Actualiser</button></div>
+ <div class="ptabs" role="tablist">${T.map(([k,l])=>`<button role="tab" class="ptab${paramTab===k?' on':''}" aria-selected="${paramTab===k}" data-a="ptab" data-t="${k}">${l}</button>`).join('')}</div>
+ ${paramTab==='new'?`<p class="small muted">Créez le compte d'un membre de votre équipe et choisissez son rôle. Vous pourrez ensuite ajuster ses permissions module par module dans l'onglet Permissions.</p>
+ <div class="card">${newUserForm()}</div>`:`<p class="small muted">Choisissez pour chaque compte ce qu'il peut voir et modifier. Le rôle remplit les permissions par défaut ; vous pouvez ensuite les ajuster une par une. L'administrateur a toujours accès à tout.</p>
  <div class="card" id="syu">${usersBody()}</div>
- <section class="sec"><h3>Permissions par défaut des rôles</h3><div class="scroll"><table><thead><tr><th>Rôle</th>${MODS.map(m=>`<th>${esc(m[1])}</th>`).join('')}<th>Utilisateurs</th></tr></thead><tbody>
+ <section class="sec"><h3>Permissions par défaut des rôles</h3><div class="scroll"><table><thead><tr><th>Rôle</th>${MODS.map(m=>`<th>${esc(m[1])}</th>`).join('')}<th>Paramètres</th></tr></thead><tbody>
  ${Object.entries(ROLES).map(([k,v])=>`<tr><td><b>${esc(v)}</b></td>${MODS.map(m=>`<td class="small">${LEVELS[PRESET[k][m[0]]]}</td>`).join('')}<td class="small">${k==='admin'?'Gestion':'Aucun accès'}</td></tr>`).join('')}
- </tbody></table></div></section>`;
+ </tbody></table></div></section>`}`;
+}
+function newUserForm(){
+ if(!needLogin()&&!SY.on)return '<p class="small muted" style="margin:0">Activez d\'abord la synchronisation dans <a href="#compte">Compte</a> pour créer des comptes.</p>';
+ return `<form id="fuser" class="grid g2" autocomplete="off">
+  <label>Nom complet<input name="nom" required></label>
+  <label>Identifiant<input name="user" autocapitalize="none" spellcheck="false" required placeholder="moussa.diop"></label>
+  <label>Mot de passe<input name="pw" type="password" autocomplete="new-password" required></label>
+  <div></div>
+  <fieldset class="rolepick" style="grid-column:1/-1"><legend>Rôle</legend>${Object.entries(ROLES).map(([k,v],i)=>`<label class="rcard"><input type="radio" name="role" value="${k}" ${k==='lecteur'?'checked':''}><span><b>${esc(v)}</b><small>${esc(ROLE_DESC[k])}</small></span></label>`).join('')}</fieldset>
+  <div style="grid-column:1/-1"><button class="pri">Créer le compte</button></div>
+ </form>`;
 }
 function usersBody(){
  if(!needLogin()&&!SY.on)return '<p class="small muted" style="margin:0">Activez d\'abord la synchronisation dans <a href="#compte">Compte</a> pour gérer les comptes.</p>';
  if(SY.users==null){if(!SY.uLoading){SY.uLoading=true;setTimeout(()=>syUsers().finally(()=>SY.uLoading=false),0)}return SY.uErr?`<p class="small" style="color:var(--ko)">${esc(SY.uErr)}</p>`:'<p class="small muted">Chargement des comptes…</p>'}
- const ro=(sel)=>Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(v)}</option>`).join('');
+ const ro=(sel)=>Object.entries(ROLES_OLD[sel]?{...ROLES,[sel]:ROLES_OLD[sel]}:ROLES).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(v)}</option>`).join('');
  const lv=(m,u)=>`<label class="pm"><span>${esc(m[1])}</span><select data-up="${m[0]}" ${u.role==='admin'?'disabled':''} aria-label="${esc(m[1])}">${LEVELS.map((l,i)=>`<option value="${i}" ${+(u.perms?.[m[0]]??PRESET[u.role]?.[m[0]]??0)===i?'selected':''}>${l}</option>`).join('')}</select></label>`;
  return `${SY.users.length?SY.users.map(u=>`<div class="ucard${u.actif?'':' off'}" data-u="${esc(u.username)}">
   <div class="uh"><b class="un">${esc(u.username)}</b>
@@ -811,24 +836,17 @@ function usersBody(){
    <label>Rôle<select data-uf="role">${ro(u.role)}</select></label>
    <label class="ck"><input type="checkbox" data-uf="actif" ${u.actif?'checked':''}> Actif</label>
    <label>Nouveau mot de passe<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="password" data-uf="pw" autocomplete="new-password" style="max-width:150px"><button class="sm" data-a="syupw">OK</button></span></label></div>
-  <div class="uperm"><span class="small muted">${u.role==='admin'?'Administrateur : accès complet, y compris la gestion des utilisateurs.':u.perso?'Permissions personnalisées · <button class="lnk" data-a="syuperm0">revenir aux permissions du rôle</button>':'Permissions du rôle « '+esc(ROLES[u.role]||u.role)+' »'}</span>
+  <div class="uperm"><span class="small muted">${u.role==='admin'?'Administrateur : accès complet, y compris la gestion des utilisateurs.':u.perso?'Permissions personnalisées · <button class="lnk" data-a="syuperm0">revenir aux permissions du rôle</button>':'Permissions du rôle « '+esc(ROLE_ALL[u.role]||u.role)+' »'}</span>
    <div class="pms">${MODS.map(m=>lv(m,u)).join('')}</div></div>
  </div>`).join(''):'<p class="small muted">Aucun compte pour l\'instant.</p>'}
- <h4 style="margin:16px 0 6px">Créer un compte</h4>
- <form id="fuser" class="grid g2" autocomplete="off">
-  <label>Nom complet<input name="nom"></label>
-  <label>Identifiant<input name="user" autocapitalize="none" spellcheck="false" required placeholder="moussa.diop"></label>
-  <label>Mot de passe<input name="pw" type="password" autocomplete="new-password" required></label>
-  <label>Rôle<select name="role">${ro('chef')}</select></label>
-  <div style="align-self:end"><button class="pri" style="width:100%">Créer le compte</button></div>
- </form>`;
+ <p class="small" style="margin:14px 0 0"><button class="lnk" data-a="ptab" data-t="new">+ Créer un nouveau compte</button></p>`;
 }
 async function userCreate(f){
  const u=unorm(f.get('user')),pw=f.get('pw')||'',role=f.get('role'),nom=(f.get('nom')||'').trim();
  if(!/^[a-z0-9._-]{3,30}$/.test(u)){toast('Identifiant : 3 à 30 caractères (lettres, chiffres, point, tiret), sans espace');return}
  if(pw.length<6){toast('Mot de passe : 6 caractères minimum');return}
  try{if(needLogin())await rpc('btp_create_user',{p_username:u,p_password:pw,p_role:role,p_nom:nom});else await MCP_T.createUser(u,pw,role,nom);
-  toast('Compte « '+u+' » créé');await syUsers()}catch(e){toast(e&&e.code==='http'?e.message:syErr(e))}
+  toast('Compte « '+u+' » créé');paramTab='perm';SY.users=null;render();await syUsers()}catch(e){toast(e&&e.code==='http'?e.message:syErr(e))}
 }
 async function userUpdate(u,patch){
  try{if(needLogin())await rpc('btp_update_user',{p_username:u,p_role:patch.role??null,p_nom:patch.nom??null,p_actif:patch.actif??null});else await MCP_T.updateUser(u,patch.role,patch.nom,patch.actif);
@@ -2102,6 +2120,7 @@ function confirmTap(btn,key,msg){if(confirmArm===key){confirmArm=null;return tru
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  const d=S.devis[curDevis];
+ if(a==='ptab'){paramTab=b.dataset.t;render();return}
  if(a.startsWith('sy')){syClick(a,b);return}
  if(a[0]==='x'&&xClick(a,b))return;
  switch(a){
