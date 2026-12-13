@@ -164,6 +164,16 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 @media(min-width:821px){.back{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ucard{border:1px solid var(--line,#dde3ea);border-radius:10px;padding:12px;margin-bottom:12px;background:#fff}
+.ucard.off{opacity:.6}
+.uh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}.uh .un{min-width:110px;align-self:center;font-size:1.05em}
+.uh label,.pm{display:flex;flex-direction:column;font-size:.82em;color:var(--mut,#5b6673);gap:3px}.uh label.ck{flex-direction:row;align-items:center;gap:6px;align-self:center}
+.uh label.ck input{width:20px;min-height:20px}
+.uperm{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line,#dde3ea)}
+.pms{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px}
+.lnk{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;min-height:0}
+:is(button,input,select,textarea):disabled{opacity:.45;cursor:not-allowed}
+.rob{background:#fff6e0;border:1px solid #f0d48a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:.9em}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -176,6 +186,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
   <a href="#pointage">Pointage</a>
   <a href="#equipe">Ouvriers et chantiers</a>
   <a href="#entreprise">Entreprise et prix</a>
+  <a href="#utilisateurs">Utilisateurs et permissions</a>
   <a href="#compte">Compte</a>
  </nav>
 </div></header>
@@ -453,7 +464,8 @@ const MCP_T={
  async users(){const r=await sql(`select public.btp_list_users() as r;`);return r?.[0]?.r||[]},
  async createUser(u,p,role,nom){await sql(`select public.btp_create_user(${lit(u)},${lit(p)},${lit(role)},${lit(nom)}) as ok;`)},
  async updateUser(u,role,nom,actif){await sql(`select public.btp_update_user(${lit(u)},${role==null?'null':lit(role)},${nom==null?'null':lit(nom)},${actif==null?'null':actif?'true':'false'}) as ok;`)},
- async setPassword(u,p){await sql(`select public.btp_set_password(${lit(u)},${lit(p)}) as ok;`)}
+ async setPassword(u,p){await sql(`select public.btp_set_password(${lit(u)},${lit(p)}) as ok;`)},
+ async setPerms(u,pm){await sql(`select public.btp_set_perms(${lit(u)},${pm==null?'null':lit(JSON.stringify(pm))+'::jsonb'}) as ok;`)}
 };
 
 /* ----- transport 2 : API Supabase directe (application Android) ----- */
@@ -524,7 +536,7 @@ async function syncNow(){
  if(!SY.on)return;if(SY.busy){SY.again=true;return}
  SY.busy=true;sySet('run');
  try{
-  if(SY.mode==='rest'){await syAuth();const role0=myRole();if(!(await REST_T.member()))throw {code:'member'};if(myRole()!==role0){headerUser();if(!canView(view))route()}}
+  if(SY.mode==='rest'){await syAuth();const me0=JSON.stringify(SY.sess?.me||null);if(!(await REST_T.member()))throw {code:'member'};if(JSON.stringify(SY.sess?.me||null)!==me0){if(!canView(view))route();else render()}}
   if(!SY.init&&SY.mode==='mcp'){for(const path of allPaths())if(!(path in SY.out))SY.out[path]=clone(getDoc(path))}
   await syPush();
   const {n,seen}=await syPull();
@@ -544,14 +556,37 @@ function syStart(){
 }
 /* ----- comptes, rôles et accès ----- */
 const ROLES={admin:'Administrateur',metreur:'Métreur / commercial',chef:'Chef de chantier'};
-const ROLE_VIEWS={admin:['devis','pointage','equipe','entreprise','compte'],metreur:['devis','entreprise','compte'],chef:['pointage','equipe','compte']};
+const MODS=[['devis','Devis'],['pointage','Pointage'],['equipe','Ouvriers et chantiers'],['prix','Bibliothèque, prix et grilles'],['entreprise','Infos entreprise et logo']];
+const LEVELS=['Aucun accès','Lecture seule','Modification'];
+const PRESET={admin:{devis:2,pointage:2,equipe:2,prix:2,entreprise:2},metreur:{devis:2,pointage:0,equipe:0,prix:2,entreprise:1},chef:{devis:0,pointage:2,equipe:2,prix:0,entreprise:1}};
+const VIEW_MODS={devis:['devis'],pointage:['pointage'],equipe:['equipe'],entreprise:['prix','entreprise']};
 const needLogin=()=>SY.mode==='rest';
 const myRole=()=>needLogin()?(SY.sess?.me?.role||null):'admin';
 const isAdmin=()=>myRole()==='admin';
-function canView(v){const r=myRole();return !!r&&ROLE_VIEWS[r].includes(v)}
-function canWrite(p){const r=myRole();if(r==='admin')return true;
- if(r==='chef')return /^(ouvriers|chantiers|pointages)\//.test(p);
- if(r==='metreur')return /^devis\//.test(p)||p==='config/catalogue'||p==='config/marche';return false}
+function myPerms(){const r=myRole();if(!r)return {};if(r==='admin')return PRESET.admin;return SY.sess?.me?.perms||PRESET[r]||{}}
+const lvl=m=>+(myPerms()[m]||0);
+const viewLvl=v=>v==='compte'?(myRole()?2:0):v==='utilisateurs'?(isAdmin()?2:0):v==='entreprise'?Math.max(lvl('prix'),lvl('entreprise')===2?2:0):Math.max(0,...(VIEW_MODS[v]||[]).map(lvl));
+function canView(v){return viewLvl(v)>=1}
+function canEditView(v){return viewLvl(v)>=2}
+function firstView(){return ['devis','pointage','equipe','entreprise','compte'].find(canView)||'compte'}
+function canWrite(p){if(isAdmin())return true;if(!myRole())return false;
+ if(/^devis\//.test(p))return lvl('devis')===2;
+ if(/^pointages\//.test(p))return lvl('pointage')===2;
+ if(/^(ouvriers|chantiers)\//.test(p))return lvl('equipe')===2;
+ if(p==='config/entreprise'||p==='config/logo')return lvl('entreprise')===2;
+ if(p==='config/grades'||p==='config/catalogue'||p==='config/marche')return lvl('prix')===2;return false}
+/* lecture seule : on garde la navigation, les PDF et les exports */
+const RO_OK=new Set(['open','back','mode','dprev','dnext','dtoday','pdf','pdf2','dspdf','ptpdf','ptcsv','bak']);
+function applyRO(){
+ if(!['devis','pointage','equipe','entreprise'].includes(view)||canEditView(view))return;
+ const app=$('#app');
+ app.querySelectorAll('input,select,textarea,button').forEach(el=>{
+  if(el.matches('#ptc,#ptd,#cq')||el.closest('nav'))return;
+  if(el.tagName==='BUTTON'&&RO_OK.has(el.dataset.a))return;
+  if(el.tagName==='BUTTON'&&!el.dataset.a&&el.closest('a'))return;
+  el.disabled=true});
+ app.insertAdjacentHTML('afterbegin','<p class="rob">Lecture seule : vous pouvez consulter et imprimer, mais pas modifier. Demandez à l\'administrateur pour changer vos permissions.</p>');
+}
 function syLogoutClear(){
  SY.sess=null;SY.on=false;SY.out={};SY.cursor='';SY.init=false;SY.users=null;sySave();
  S.entreprise={...ENT0};S.logo='';S.catalogue=null;S.marche=null;S.grades=null;for(const c of ['devis','ouvriers','chantiers','pointages'])S[c]={};pending={};
@@ -563,7 +598,7 @@ async function syUsers(){
 }
 function headerUser(){
  const el=$('#who');if(!el)return;
- if(needLogin()&&SY.sess?.me){el.hidden=false;el.innerHTML=`<a href="#compte">${esc(SY.sess.me.nom||SY.sess.me.username)}</a> · ${esc(ROLES[SY.sess.me.role]||'')}`}else el.hidden=true;
+ if(needLogin()&&SY.sess?.me){el.hidden=false;el.innerHTML=`<a href="#compte">${esc(SY.sess.me.nom||SY.sess.me.username)}</a> · ${esc(ROLES[SY.sess.me.role]||'')}${SY.sess.me.perso?' (personnalisé)':''}`}else el.hidden=true;
  document.querySelectorAll('nav a').forEach(a=>{a.hidden=!canView(a.getAttribute('href').slice(1))});
  document.body.classList.toggle('locked',needLogin()&&!SY.sess);
 }
@@ -593,7 +628,7 @@ async function loginSubmit(f){
   if(setupNeeded){if(pw.length<6){toast('Mot de passe : 6 caractères minimum');return}if(pw!==f.get('pw2')){toast('Les deux mots de passe sont différents');return}
    await rpc('btp_setup_admin',{p_username:user,p_password:pw,p_nom:(f.get('nom')||'').trim()},false);setupNeeded=false}
   syLogoutClear();await syLogin(user,pw);sySet('idle','');
-  const r=myRole();if(!canView(view))location.hash=ROLE_VIEWS[r][0];render();syncNow();
+  if(!canView(view))location.hash=firstView();render();syncNow();
  }catch(e){sySet('err',e&&e.message?e.message:syErr(e));render()}
 }
 /* page « Compte » */
@@ -606,20 +641,30 @@ function vCompte(){
  </div></section>`:''}
  <section class="sec"><h3>Synchronisation des données</h3><div class="card" id="syp">${syPanelBody()}</div>
  ${window.BTP_STANDALONE&&!window.AndroidBridge?'<p class="small" style="margin-top:8px"><a href="BTP-GEST.apk" download>Télécharger l\'application Android (APK)</a></p>':''}</section>
- ${isAdmin()?`<section class="sec"><div class="row"><h3 class="sp">Utilisateurs</h3><button class="sm ghost" data-a="syuload">Actualiser</button></div>
-  <p class="small muted">Administrateur : accès à toute l'application. Métreur / commercial : devis, bibliothèque et prix. Chef de chantier : pointage, ouvriers et chantiers (sans les devis ni les prix).</p>
-  <div class="card" id="syu">${usersBody()}</div></section>`:''}`;
+${isAdmin()?`<p class="small"><a href="#utilisateurs">Gérer les utilisateurs et leurs permissions</a></p>`:''}`;
+}
+function vUsers(){
+ return `<div class="row"><h2 class="sp">Utilisateurs et permissions</h2><button class="sm ghost" data-a="syuload">Actualiser</button></div>
+ <p class="small muted">Créez les comptes de votre équipe et choisissez pour chacun ce qu'il peut voir et modifier. Le rôle remplit les permissions par défaut ; vous pouvez ensuite les ajuster une par une. L'administrateur a toujours accès à tout, y compris à cette page.</p>
+ <div class="card" id="syu">${usersBody()}</div>
+ <section class="sec"><h3>Permissions par défaut des rôles</h3><div class="scroll"><table><thead><tr><th>Rôle</th>${MODS.map(m=>`<th>${esc(m[1])}</th>`).join('')}<th>Utilisateurs</th></tr></thead><tbody>
+ ${Object.entries(ROLES).map(([k,v])=>`<tr><td><b>${esc(v)}</b></td>${MODS.map(m=>`<td class="small">${LEVELS[PRESET[k][m[0]]]}</td>`).join('')}<td class="small">${k==='admin'?'Gestion':'Aucun accès'}</td></tr>`).join('')}
+ </tbody></table></div></section>`;
 }
 function usersBody(){
- if(!needLogin()&&!SY.on)return '<p class="small muted" style="margin:0">Activez d\'abord la synchronisation ci-dessus pour gérer les comptes.</p>';
+ if(!needLogin()&&!SY.on)return '<p class="small muted" style="margin:0">Activez d\'abord la synchronisation dans <a href="#compte">Compte</a> pour gérer les comptes.</p>';
  if(SY.users==null){if(!SY.uLoading){SY.uLoading=true;setTimeout(()=>syUsers().finally(()=>SY.uLoading=false),0)}return SY.uErr?`<p class="small" style="color:var(--ko)">${esc(SY.uErr)}</p>`:'<p class="small muted">Chargement des comptes…</p>'}
  const ro=(sel)=>Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(v)}</option>`).join('');
- return `${SY.users.length?`<div class="scroll"><table class="stack"><thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Actif</th><th>Mot de passe</th></tr></thead><tbody>
-  ${SY.users.map(u=>`<tr data-u="${esc(u.username)}"><td><b>${esc(u.username)}</b></td><td><input data-uf="nom" value="${esc(u.nom)}" aria-label="Nom"></td>
-   <td><select data-uf="role" aria-label="Rôle">${ro(u.role)}</select></td>
-   <td><input type="checkbox" data-uf="actif" ${u.actif?'checked':''} aria-label="Actif" style="width:22px;min-height:22px"></td>
-   <td><div class="row" style="gap:4px;flex-wrap:nowrap"><input type="password" data-uf="pw" placeholder="Nouveau" autocomplete="new-password" style="max-width:140px"><button class="sm" data-a="syupw">OK</button></div></td></tr>`).join('')}
- </tbody></table></div>`:'<p class="small muted">Aucun compte pour l\'instant.</p>'}
+ const lv=(m,u)=>`<label class="pm"><span>${esc(m[1])}</span><select data-up="${m[0]}" ${u.role==='admin'?'disabled':''} aria-label="${esc(m[1])}">${LEVELS.map((l,i)=>`<option value="${i}" ${+(u.perms?.[m[0]]??PRESET[u.role]?.[m[0]]??0)===i?'selected':''}>${l}</option>`).join('')}</select></label>`;
+ return `${SY.users.length?SY.users.map(u=>`<div class="ucard${u.actif?'':' off'}" data-u="${esc(u.username)}">
+  <div class="uh"><b class="un">${esc(u.username)}</b>
+   <label>Nom<input data-uf="nom" value="${esc(u.nom)}"></label>
+   <label>Rôle<select data-uf="role">${ro(u.role)}</select></label>
+   <label class="ck"><input type="checkbox" data-uf="actif" ${u.actif?'checked':''}> Actif</label>
+   <label>Nouveau mot de passe<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="password" data-uf="pw" autocomplete="new-password" style="max-width:150px"><button class="sm" data-a="syupw">OK</button></span></label></div>
+  <div class="uperm"><span class="small muted">${u.role==='admin'?'Administrateur : accès complet, y compris la gestion des utilisateurs.':u.perso?'Permissions personnalisées · <button class="lnk" data-a="syuperm0">revenir aux permissions du rôle</button>':'Permissions du rôle « '+esc(ROLES[u.role]||u.role)+' »'}</span>
+   <div class="pms">${MODS.map(m=>lv(m,u)).join('')}</div></div>
+ </div>`).join(''):'<p class="small muted">Aucun compte pour l\'instant.</p>'}
  <h4 style="margin:16px 0 6px">Créer un compte</h4>
  <form id="fuser" class="grid g2" autocomplete="off">
   <label>Nom complet<input name="nom"></label>
@@ -640,6 +685,10 @@ async function userUpdate(u,patch){
  try{if(needLogin())await rpc('btp_update_user',{p_username:u,p_role:patch.role??null,p_nom:patch.nom??null,p_actif:patch.actif??null});else await MCP_T.updateUser(u,patch.role,patch.nom,patch.actif);
   toast('Compte « '+u+' » mis à jour')}catch(e){toast(e&&e.code==='http'?e.message:syErr(e))}await syUsers();
 }
+async function userPerms(u,pm){
+ try{if(needLogin())await rpc('btp_set_perms',{p_username:u,p_perms:pm});else await MCP_T.setPerms(u,pm);
+  toast('Permissions de « '+u+' » enregistrées')}catch(e){toast(e&&e.code==='http'?e.message:syErr(e))}await syUsers();
+}
 async function userPw(u,pw){
  if(pw.length<6){toast('Mot de passe : 6 caractères minimum');return}
  try{if(needLogin())await rpc('btp_set_password',{p_username:u,p_password:pw});else await MCP_T.setPassword(u,pw);toast('Mot de passe modifié pour « '+u+' »')}catch(e){toast(e&&e.code==='http'?e.message:syErr(e))}
@@ -657,14 +706,16 @@ async function syClick(a,b){
  if(a==='syoff'){SY.on=false;sySave();sySet('off');render();return true}
  if(a==='synow'){syncNow();return true}
  if(a==='syuload'){SY.users=null;syUsers();return true}
- if(a==='syupw'){const tr=b.closest('tr');userPw(tr.dataset.u,tr.querySelector('[data-uf=pw]').value);tr.querySelector('[data-uf=pw]').value='';return true}
+ if(a==='syuperm0'){userPerms(b.closest('[data-u]').dataset.u,null);return true}
+ if(a==='syupw'){const tr=b.closest('[data-u]');userPw(tr.dataset.u,tr.querySelector('[data-uf=pw]').value);tr.querySelector('[data-uf=pw]').value='';return true}
  if(a==='symypw'){const v=$('#mypw').value;if(SY.sess?.me)await userPw(SY.sess.me.username,v);$('#mypw').value='';return true}
  if(a==='sylogout'){if(Object.keys(SY.out).length&&!confirmTap(b,'sylogout','Modifications non envoyées : confirmer ?'))return true;syLogoutClear();setupNeeded=null;sySet('off','');render();return true}
  return false;
 }
 function syChange(el){
+ if(el.dataset.up){const card=el.closest('[data-u]'),pm={};card.querySelectorAll('[data-up]').forEach(x=>pm[x.dataset.up]=+x.value);userPerms(card.dataset.u,pm);return true}
  if(!el.dataset.uf||el.dataset.uf==='pw')return false;
- const u=el.closest('tr').dataset.u,k=el.dataset.uf;
+ const u=el.closest('[data-u]').dataset.u,k=el.dataset.uf;
  userUpdate(u,{[k]:k==='actif'?el.checked:el.value});return true;
 }
 
@@ -695,23 +746,25 @@ function chantierCost(cid){
  return {cout,jh};
 }
 /* ---------- navigation ---------- */
-const VIEWS=['devis','pointage','equipe','entreprise','compte'];
+const VIEWS=['devis','pointage','equipe','entreprise','utilisateurs','compte'];
 let view='devis',curDevis=null,ptChantier=null,ptDate=today(),ptMode='jour';
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'devis';if(needLogin()&&!SY.sess)view='login';else if(!canView(view))view=ROLE_VIEWS[myRole()||'chef'][0];render()}
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'devis';if(needLogin()&&!SY.sess)view='login';else if(!canView(view))view=firstView();render()}
 addEventListener('hashchange',route);
 function render(){
  needRender=false;
- if(needLogin()&&!SY.sess)view='login';else if(view==='login')view=ROLE_VIEWS[myRole()||'chef'][0];
+ if(needLogin()&&!SY.sess)view='login';else if(view==='login'||!canView(view))view=firstView();
  headerUser();
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+view));
  $('#ent-name').textContent=S.entreprise.nom||'ECORSE AFRIC';$('#blogo').src=logo();
  const app=$('#app');
  if(view==='login'){app.innerHTML=vLogin();return}
  if(view==='compte'){app.innerHTML=vCompte();return}
+ if(view==='utilisateurs'){app.innerHTML=vUsers();return}
  if(view==='devis')app.innerHTML=vDevis();
  else if(view==='pointage')app.innerHTML=vPointage();
  else if(view==='equipe')app.innerHTML=vEquipe();
  else app.innerHTML=vEntreprise();
+ applyRO();
 }
 
 /* ---------- vue devis ---------- */
