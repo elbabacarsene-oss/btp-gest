@@ -47,17 +47,24 @@ header{border-bottom:4px solid var(--grn)}
 body.locked .menu{display:none!important}
 #st>i,#st>span:not(#who),#sy{display:none!important}
 #who{display:flex;align-items:center;gap:10px;margin-left:0}
-#who .uchip{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);transition:background .2s}
+#who .uchip{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);transition:background .2s}
 #who .uchip:hover{background:rgba(255,255,255,.18)}
 #who .uav{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#72B73B,#4E8A24);font-weight:700;font-size:13px;color:#fff}
 #who .unm{display:flex;flex-direction:column;line-height:1.15}#who .unm b{font-size:14px}#who .unm small{font-size:11px;color:#cfd8de;font-weight:400}
+#who .cst{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+#who .cst i{width:9px;height:9px;border-radius:50%;background:#9aa4ad;flex:none}
+#who .cst.on i{background:#4cd27a;box-shadow:0 0 0 0 rgba(76,210,122,.7);animation:cpulse 2s infinite}
+#who .cst.run i{background:#4fb3ff;animation:cpulse 1s infinite}
+#who .cst.err i,#who .cst.loc i{background:#e6a83c}#who .cst.off i{background:#e0605a}
+@keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 #who .ubtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:none}
 #who .ubtn:hover{background:#fff;color:#163E7F}#who .ubtn.in{background:#72B73B;border-color:#72B73B;color:#fff!important}
 .login{max-width:440px;margin:30px auto;text-align:center}.login form{text-align:left;margin-top:6px}
 #sy{margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:600}#sy.err{background:#b7791f}#sy.ok{background:rgba(114,183,59,.35)}
 .sy-err{color:var(--ko)}.sy-ok{color:var(--ok)}
 .menu{position:relative;order:3;flex-basis:100%;margin-top:-2px}
-#st{order:2}
+#st{order:2;margin-left:auto}
+@media(max-width:600px){#who{gap:6px}#who .cst{padding:6px 10px;font-size:12px}#who .ubtn{padding:6px 11px;font-size:12px}}
 .menu>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;cursor:pointer;user-select:none}
 .menu>summary::-webkit-details-marker{display:none}
 .menu>summary:hover{background:rgba(255,255,255,.2)}
@@ -544,7 +551,7 @@ function syBadge(){
  if(SY.state==='err')return 'Synchro en attente'+(n?' ('+n+')':'');
  return n?'Synchro : '+n+' modif. à envoyer':'Synchronisé'+(SY.last?' '+hm(SY.last).split(' à ')[1]:'');
 }
-function sySet(state,msg){SY.state=state;if(msg!=null)SY.msg=msg;const b=$('#sy');if(b){b.textContent=syBadge();b.className=state;b.hidden=!b.textContent}const p=$('#syp');if(p)p.innerHTML=syPanelBody()}
+function sySet(state,msg){SY.state=state;if(msg!=null)SY.msg=msg;connState();const b=$('#sy');if(b){b.textContent=syBadge();b.className=state;b.hidden=!b.textContent}const p=$('#syp');if(p)p.innerHTML=syPanelBody()}
 function syErr(e){
  const c=e&&e.code;
  if(c==='no_mcp'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'||c==='held_export')return 'Le connecteur Supabase n\'est pas disponible dans cette vue. Ouvrez BTP-GEST dans claude.ai.';
@@ -727,12 +734,22 @@ async function syUsers(){
  try{SY.users=needLogin()?await rpc('btp_list_users'):await MCP_T.users();SY.uErr=''}catch(e){SY.users=null;SY.uErr=e&&e.code==='http'?e.message:syErr(e)}
  const p=$('#syu');if(p)p.innerHTML=usersBody();
 }
+function connState(){const c=$('#cst');if(!c)return;let k,t;
+ if(!navigator.onLine){k='off';t='Hors ligne'}
+ else if(needLogin()&&!SY.sess){k='off';t='Non connecté'}
+ else if(SY.state==='run'){k='run';t='Synchronisation…'}
+ else if(SY.state==='err'){k='err';t='Connexion perdue'}
+ else if(SY.on||needLogin()){k='on';t='Connecté'}
+ else{k='loc';t='Hors ligne'}
+ c.className='cst '+k;c.querySelector('span').textContent=t;c.title=t+(SY.last?' · dernière synchro '+hm(SY.last):'')}
+addEventListener('online',()=>connState());addEventListener('offline',()=>connState());
 function headerUser(){
  const el=$('#who');if(!el)return;
  const me=needLogin()?SY.sess?.me:null,nm=me?(me.nom||me.username):(needLogin()?'':'Administrateur'),ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
  el.hidden=false;
- el.innerHTML=nm?`<a class="uchip" href="#compte" title="Mon compte"><span class="uav">${esc(ini||'?')}</span><span class="unm"><b>${esc(nm)}</b><small>${esc(me?(ROLES[me.role]||''):'Accès complet')}</small></span></a>${needLogin()?'<button class="ubtn" data-a="sylogout">Déconnecter</button>':''}`
-  :'<button class="ubtn in" data-a="hlogin">Se connecter</button>';
+ el.innerHTML='<span class="cst" id="cst"><i></i><span></span></span>'+(nm?`<a class="uchip" href="#compte" title="${esc(nm+(me?' · '+(ROLES[me.role]||''):''))}"><span class="uav">${esc(ini||'?')}</span></a>${needLogin()?'<button class="ubtn" data-a="sylogout">Déconnecter</button>':''}`
+  :'<button class="ubtn in" data-a="hlogin">Se connecter</button>');
+ connState();
  document.querySelectorAll('nav a').forEach(a=>{a.hidden=!canView(a.getAttribute('href').slice(1))});
  document.body.classList.toggle('locked',needLogin()&&!SY.sess);
 }
