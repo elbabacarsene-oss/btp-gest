@@ -800,7 +800,7 @@ function vCompte(){
   <div class="row"><input id="mypw" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password" style="max-width:260px"><button class="sm" data-a="symypw">Changer mon mot de passe</button><span class="sp"></span><button class="ghost danger" data-a="sylogout">Se déconnecter</button></div>
  </div></section>`:''}
  <section class="sec"><h3>Synchronisation des données</h3><div class="card" id="syp">${syPanelBody()}</div>
- ${window.BTP_STANDALONE&&!window.AndroidBridge?'<p class="small" style="margin-top:8px"><a href="BTP-GEST.apk" download>Télécharger l\'application Android (APK)</a></p>':''}</section>
+ ${window.BTP_STANDALONE&&!window.AndroidBridge?'<p class="small" style="margin-top:8px"><a href="BTP-GEST.apk" download>Télécharger l\'application Android (APK)</a> · <a href="BTP-GEST-Setup.exe" download>Télécharger pour Windows (installateur)</a></p>':''}</section>
 ${isAdmin()?`<p class="small"><a href="#utilisateurs">Paramètres : permissions et comptes</a></p>`:''}`;
 }
 function vUsers(){
