@@ -47,10 +47,11 @@ header{border-bottom:4px solid var(--grn)}
 body.locked .menu{display:none!important}
 #st>i,#st>span:not(#who),#sy{display:none!important}
 #who{display:flex;align-items:center;gap:10px;margin-left:0}
-#who .uchip{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);transition:background .2s}
-#who .uchip:hover{background:rgba(255,255,255,.18)}
-#who .uav{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#72B73B,#4E8A24);font-weight:700;font-size:13px;color:#fff}
-#who .unm{display:flex;flex-direction:column;line-height:1.15}#who .unm b{font-size:14px}#who .unm small{font-size:11px;color:#cfd8de;font-weight:400}
+#who .umenu{position:relative}#who .umenu>summary{list-style:none;cursor:pointer}#who .umenu>summary::-webkit-details-marker{display:none}
+#who .udrop{position:absolute;right:0;top:calc(100% + 10px);min-width:210px;background:#fff;color:#1d2733;border-radius:14px;box-shadow:0 12px 32px rgba(10,30,70,.28);padding:14px;display:flex;flex-direction:column;gap:6px;z-index:50;animation:fadeUp .18s ease}
+#who .udrop b{font-size:15px}#who .udrop small{color:#6b7785;font-size:12px;margin-bottom:4px}#who .udrop a{color:#163E7F;font-weight:600;text-decoration:none;padding:6px 0}
+#who .udrop .ubtn{color:#b23a33;border-color:#e3b4b0;width:100%}#who .udrop .ubtn:hover{background:#b23a33;color:#fff}
+#who .uav{width:40px;height:40px;border:2px solid rgba(255,255,255,.55);border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#72B73B,#4E8A24);font-weight:700;font-size:13px;color:#fff}
 #who .cst{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
 #who .cst i{width:9px;height:9px;border-radius:50%;background:#9aa4ad;flex:none}
 #who .cst.on i{background:#4cd27a;box-shadow:0 0 0 0 rgba(76,210,122,.7);animation:cpulse 2s infinite}
@@ -64,7 +65,7 @@ body.locked .menu{display:none!important}
 .sy-err{color:var(--ko)}.sy-ok{color:var(--ok)}
 .menu{position:relative;order:3;flex-basis:100%;margin-top:-2px}
 #st{order:2;margin-left:auto}
-@media(max-width:600px){#who{gap:6px}#who .cst{padding:6px 10px;font-size:12px}#who .ubtn{padding:6px 11px;font-size:12px}}
+@media(max-width:600px){#who{gap:8px}#who .cst{padding:6px 10px;font-size:12px}#who>.ubtn{padding:6px 11px;font-size:12px}.hin{gap:8px 10px}.brand{flex:1 1 0;min-width:0;gap:9px}.blogo{height:44px;padding:2px 5px}.brand h1{font-size:19px;white-space:nowrap}.brand small{font-size:11px;white-space:nowrap}#st{flex:none}#who .uav{width:36px;height:36px}}
 .menu>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;cursor:pointer;user-select:none}
 .menu>summary::-webkit-details-marker{display:none}
 .menu>summary:hover{background:rgba(255,255,255,.2)}
@@ -737,17 +738,14 @@ async function syUsers(){
 function connState(){const c=$('#cst');if(!c)return;let k,t;
  if(!navigator.onLine){k='off';t='Hors ligne'}
  else if(needLogin()&&!SY.sess){k='off';t='Non connecté'}
- else if(SY.state==='run'){k='run';t='Synchronisation…'}
- else if(SY.state==='err'){k='err';t='Connexion perdue'}
- else if(SY.on||needLogin()){k='on';t='Connecté'}
- else{k='loc';t='Hors ligne'}
- c.className='cst '+k;c.querySelector('span').textContent=t;c.title=t+(SY.last?' · dernière synchro '+hm(SY.last):'')}
+ else{k='on';t='Connecté'}
+ c.className='cst '+k;c.querySelector('span').textContent=t;c.title=t}
 addEventListener('online',()=>connState());addEventListener('offline',()=>connState());
 function headerUser(){
  const el=$('#who');if(!el)return;
  const me=needLogin()?SY.sess?.me:null,nm=me?(me.nom||me.username):(needLogin()?'':'Administrateur'),ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
  el.hidden=false;
- el.innerHTML='<span class="cst" id="cst"><i></i><span></span></span>'+(nm?`<a class="uchip" href="#compte" title="${esc(nm+(me?' · '+(ROLES[me.role]||''):''))}"><span class="uav">${esc(ini||'?')}</span></a>${needLogin()?'<button class="ubtn" data-a="sylogout">Déconnecter</button>':''}`
+ el.innerHTML='<span class="cst" id="cst"><i></i><span></span></span>'+(nm?`<details class="umenu" id="umenu"><summary class="uav" title="${esc(nm)}" aria-label="Menu utilisateur">${esc(ini||'?')}</summary><div class="udrop"><b>${esc(nm)}</b><small>${esc(me?(ROLES[me.role]||''):'Accès complet')}</small><a href="#compte">Mon compte</a>${needLogin()?'<button class="ubtn" data-a="sylogout">Déconnecter</button>':''}</div></details>`
   :'<button class="ubtn in" data-a="hlogin">Se connecter</button>');
  connState();
  document.querySelectorAll('nav a').forEach(a=>{a.hidden=!canView(a.getAttribute('href').slice(1))});
@@ -2186,6 +2184,7 @@ function restore(file){
 $('#who').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();
  if(b.dataset.a==='hlogin'){location.hash='#compte';render();setTimeout(()=>{const i=document.querySelector('#app input');if(i)i.focus()},100);return}
  syClick(b.dataset.a,b)});
+document.addEventListener('click',e=>{const u=$('#umenu');if(u&&u.open&&!u.contains(e.target))u.open=false});
 $('#menu nav').addEventListener('click',e=>{if(e.target.closest('a'))$('#menu').open=false});
 document.addEventListener('click',e=>{const m=$('#menu');if(m.open&&!m.querySelector('nav').contains(e.target)&&!m.querySelector('summary').contains(e.target))m.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#menu').open){$('#menu').open=false;$('#menu summary').focus()}});
